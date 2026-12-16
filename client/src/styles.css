@@ -5,14 +5,36 @@
 }
 
 :root {
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --border: #d1d5db;
+  --bg: #f8f7f4;
+  --card: #ffffff;
+  --surface: var(--card);
+  --border: #e5e7eb;
   --text: #111827;
   --muted: #4b5563;
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
+  --primary: #0f766e;
+  --primary-hover: #0d5e58;
   --danger: #b91c1c;
+  --radius: 12px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+
+  --status-matched: #16a34a;
+  --status-matched-bg: #ecfdf5;
+  --status-matched-text: #065f46;
+
+  --status-clarify: #d97706;
+  --status-clarify-bg: #fef3c7;
+  --status-clarify-text: #92400e;
+
+  --status-not-on-list: #dc2626;
+  --status-not-on-list-bg: #fee2e2;
+  --status-not-on-list-text: #991b1b;
+
+  --status-edited: #2563eb;
+  --status-edited-bg: #dbeafe;
+  --status-edited-text: #1e40af;
 }
 
 html,
@@ -227,18 +249,30 @@ body {
 
 /* Line Card */
 .line-card {
-  background: var(--surface);
+  background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px;
+  border-left: 4px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-3);
 }
 
-.line-card-blocking {
-  border-color: #f59e0b;
-  box-shadow: 0 0 0 1px #fcd34d;
+.line-card-matched {
+  border-left-color: var(--status-matched);
+}
+
+.line-card-clarify {
+  border-left-color: var(--status-clarify);
+}
+
+.line-card-not-on-list {
+  border-left-color: var(--status-not-on-list);
+}
+
+.line-card-edited {
+  border-left-color: var(--status-edited);
 }
 
 .line-card-top {
@@ -274,30 +308,40 @@ body {
 
 .status-badge {
   flex-shrink: 0;
-  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.2;
+}
+
+.status-badge-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .badge-matched {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--status-matched-bg);
+  color: var(--status-matched-text);
 }
 
 .badge-clarify {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--status-clarify-bg);
+  color: var(--status-clarify-text);
 }
 
 .badge-not-on-list {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--status-not-on-list-bg);
+  color: var(--status-not-on-list-text);
 }
 
 .badge-edited {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--status-edited-bg);
+  color: var(--status-edited-text);
 }
 
 .line-details {

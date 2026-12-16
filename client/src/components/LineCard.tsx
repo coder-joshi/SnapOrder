@@ -21,16 +21,96 @@ interface LineCardProps {
 
 const STATUS_META: Record<
   LineStatus,
-  { label: string; className: string }
+  { label: string; className: string; cardClass: string }
 > = {
-  MATCHED: { label: "Matched", className: "badge-matched" },
+  MATCHED: {
+    label: "Matched",
+    className: "badge-matched",
+    cardClass: "line-card-matched",
+  },
   NEEDS_CLARIFICATION: {
     label: "Needs clarification",
     className: "badge-clarify",
+    cardClass: "line-card-clarify",
   },
-  NOT_ON_LIST: { label: "Not on list", className: "badge-not-on-list" },
-  EDITED: { label: "Edited", className: "badge-edited" },
+  NOT_ON_LIST: {
+    label: "Not on list",
+    className: "badge-not-on-list",
+    cardClass: "line-card-not-on-list",
+  },
+  EDITED: {
+    label: "Edited",
+    className: "badge-edited",
+    cardClass: "line-card-edited",
+  },
 };
+
+function StatusIcon({ status }: { status: LineStatus }) {
+  switch (status) {
+    case "MATCHED":
+      return (
+        <svg
+          className="status-badge-icon"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+        </svg>
+      );
+    case "NEEDS_CLARIFICATION":
+      return (
+        <svg
+          className="status-badge-icon"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="8" cy="8" r="6" />
+          <path d="M8 5.5v3" />
+          <circle cx="8" cy="11" r="0.5" fill="currentColor" />
+        </svg>
+      );
+    case "NOT_ON_LIST":
+      return (
+        <svg
+          className="status-badge-icon"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m4.5 4.5 7 7m0-7-7 7" />
+        </svg>
+      );
+    case "EDITED":
+      return (
+        <svg
+          className="status-badge-icon"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M11.5 2.5a1.5 1.5 0 0 1 2.1 2.1L6 12.2 3 13l.8-3z" />
+        </svg>
+      );
+  }
+}
 
 export function LineCard({
   line,
@@ -156,7 +236,7 @@ export function LineCard({
 
   return (
     <article
-      className={`line-card ${isBlocking ? "line-card-blocking" : ""}`}
+      className={`line-card ${badge.cardClass} ${isBlocking ? "line-card-blocking" : ""}`}
       data-line-id={line.lineId}
     >
       <div className="line-card-top">
@@ -170,7 +250,8 @@ export function LineCard({
           )}
         </div>
         <span className={`status-badge ${badge.className}`}>
-          {badge.label}
+          <StatusIcon status={line.status} />
+          <span>{badge.label}</span>
         </span>
       </div>
 
