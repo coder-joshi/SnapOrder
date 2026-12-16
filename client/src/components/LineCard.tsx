@@ -1,0 +1,336 @@
+import { useMemo, useState } from "react";
+import type {
+  ClarificationOption,
+  LineStatus,
+  OrderLine,
+  Product,
+} from "../../../shared/schemas";
+
+interface LineCardProps {
+  line: OrderLine;
+  catalog: Product[];
+  isBlocking: boolean;
+  isConfirmed: boolean;
+  busy: boolean;
+  onEdit: (
+    lineId: string,
+    payload: { productId: string; variantId: string; qty: number },
+  ) => Promise<void>;
+  onRemove: (lineId: string) => Promise<void>;
+}
+
+const STATUS_META: Record<
+  LineStatus,
+  { label: string; className: string }
+> = {
+  MATCHED: { label: "Matched", className: "badge-matched" },
+  NEEDS_CLARIFICATION: {
+    label: "Needs clarification",
+    className: "badge-clarify",
+  },
+  NOT_ON_LIST: { label: "Not on list", className: "badge-not-on-list" },
+  EDITED: { label: "Edited", className: "badge-edited" },
+};
+
+export function LineCard({
+  line,
+  catalog,
+  isBlocking,
+  isConfirmed,
+  busy,
+  onEdit,
+  onRemove,
+}: LineCardProps) {
+  const [editing, setEditing] = useState(false);
+  const [search, setSearch] = useState("");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [selectedProductId, setSelectedProductId] = useState<string>("");
+  const [selectedVariantId, setSelectedVariantId] = useState<string>("");
+  const [qty, setQty] = useState<number>(1);
+
+  const productById = useMemo(
+    () => new Map(catalog.map((p) => [p.id, p])),
+    [catalog],
+  );
+
+  const resolvedProduct = line.resolved
+    ? productById.get(line.resolved.productId)
+    : undefined;
+  const resolvedVariant = resolvedProduct?.variants.find(
+    (v) => v.id === line.resolved?.variantId,
+  );
+
+  const selectedProduct = selectedProductId
+    ? productById.get(selectedProductId)
+    : undefined;
+
+  const filteredProducts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) {
+      return catalog;
+    }
+    return catalog.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.aliases.some((a) => a.toLowerCase().includes(q)),
+    );
+  }, [catalog, search]);
+
+  const openEditor = (presetProductId?: string) => {
+    const initProductId =
+      presetProductId ??
+      line.resolved?.productId ??
+      line.candidates[0]?.productId ??
+      catalog[0]?.id ??
+      "";
+    const initProduct = productById.get(initProductId);
+    const initVariantId =
+      (!presetProductId && line.resolved?.variantId) ||
+      initProduct?.variants[0]?.id ||
+      "";
+    setSelectedProductId(initProductId);
+    setSelectedVariantId(initVariantId);
+    setSearch(initProduct?.name ?? "");
+    setQty(line.resolved?.qty ?? line.parsed.qty ?? 1);
+    setDropdownOpen(false);
+    setEditing(true);
+  };
+
+  const handleSelectProduct = (product: Product) => {
+    setSelectedProductId(product.id);
+    setSearch(product.name);
+    setSelectedVariantId(product.variants[0]?.id ?? "");
+    setDropdownOpen(false);
+  };
+
+  const handleSave = async () => {
+    if (!selectedProductId || !selectedVariantId || qty <= 0) {
+      return;
+    }
+    await onEdit(line.lineId, {
+      productId: selectedProductId,
+      variantId: selectedVariantId,
+      qty,
+    });
+    setEditing(false);
+  };
+
+  const handleClarificationTap = async (opt: ClarificationOption) => {
+    if (opt.productId && opt.variantId) {
+      await onEdit(line.lineId, {
+        productId: opt.productId,
+        variantId: opt.variantId,
+        qty: line.parsed.qty ?? 1,
+      });
+      return;
+    }
+    if (opt.productId) {
+      const prod = productById.get(opt.productId);
+      if (prod && prod.variants.length === 1) {
+        await onEdit(line.lineId, {
+          productId: prod.id,
+          variantId: prod.variants[0].id,
+          qty: line.parsed.qty ?? 1,
+        });
+        return;
+      }
+      openEditor(opt.productId);
+      return;
+    }
+    openEditor();
+  };
+
+  const badge = STATUS_META[line.status];
+
+  return (
+    <article
+      className={`line-card ${isBlocking ? "line-card-blocking" : ""}`}
+      data-line-id={line.lineId}
+    >
+      <div className="line-card-top">
+        <div className="line-written">
+          <span className="field-label">Written</span>
+          <span className="written-text">{line.rawText}</span>
+        </div>
+        <span className={`status-badge ${badge.className}`}>
+          {badge.label}
+        </span>
+      </div>
+
+      <dl className="line-details">
+        <div className="detail-item detail-product">
+          <dt>Product</dt>
+          <dd>{resolvedProduct?.name ?? "—"}</dd>
+        </div>
+        <div className="detail-item">
+          <dt>Size</dt>
+          <dd>{resolvedVariant?.label ?? "—"}</dd>
+        </div>
+        <div className="detail-item">
+          <dt>Qty</dt>
+          <dd>{line.resolved?.qty ?? line.parsed.qty ?? "—"}</dd>
+        </div>
+        <div className="detail-item">
+          <dt>Price</dt>
+          <dd>{line.resolved ? `₹${line.resolved.lineTotal}` : "—"}</dd>
+        </div>
+      </dl>
+
+      {line.status === "NEEDS_CLARIFICATION" &&
+        line.clarification &&
+        !isConfirmed && (
+          <div className="clarification-box">
+            <p className="clarification-question">
+              {line.clarification.question}
+            </p>
+            <div className="clarification-options">
+              {line.clarification.options.map((opt, idx) => (
+                <button
+                  key={`${opt.label}-${idx}`}
+                  type="button"
+                  className="btn btn-option"
+                  disabled={busy}
+                  onClick={() => handleClarificationTap(opt)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+      {line.status === "NOT_ON_LIST" && (
+        <div className="not-on-list-box" role="note">
+          Not on our list
+        </div>
+      )}
+
+      {!isConfirmed && !editing && (
+        <div className="line-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={busy}
+            onClick={() => openEditor()}
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            className="btn btn-danger-outline"
+            disabled={busy}
+            onClick={() => onRemove(line.lineId)}
+          >
+            Remove
+          </button>
+        </div>
+      )}
+
+      {editing && !isConfirmed && (
+        <div className="edit-panel">
+          <label className="edit-label" htmlFor={`search-${line.lineId}`}>
+            Product
+          </label>
+          <div className="product-search-wrap">
+            <input
+              id={`search-${line.lineId}`}
+              type="text"
+              className="text-input"
+              value={search}
+              placeholder="Search catalog..."
+              onFocus={() => setDropdownOpen(true)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setDropdownOpen(true);
+              }}
+            />
+            {dropdownOpen && (
+              <ul className="product-dropdown" role="listbox">
+                {filteredProducts.length === 0 ? (
+                  <li className="dropdown-empty">No matching products</li>
+                ) : (
+                  filteredProducts.map((p) => (
+                    <li key={p.id}>
+                      <button
+                        type="button"
+                        className={`dropdown-item ${
+                          p.id === selectedProductId ? "dropdown-item-active" : ""
+                        }`}
+                        onClick={() => handleSelectProduct(p)}
+                      >
+                        {p.name}
+                      </button>
+                    </li>
+                  ))
+                )}
+              </ul>
+            )}
+          </div>
+
+          {selectedProduct && (
+            <>
+              <span className="edit-label">Size / Variant</span>
+              <div className="variant-picker">
+                {selectedProduct.variants.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    className={`btn btn-variant ${
+                      v.id === selectedVariantId ? "btn-variant-selected" : ""
+                    }`}
+                    onClick={() => setSelectedVariantId(v.id)}
+                  >
+                    <span>{v.label}</span>
+                    <span>₹{v.price}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          <span className="edit-label">Quantity</span>
+          <div className="qty-stepper">
+            <button
+              type="button"
+              className="btn btn-stepper"
+              aria-label="Decrease quantity"
+              onClick={() => setQty((q) => Math.max(1, q - 1))}
+            >
+              −
+            </button>
+            <span className="qty-value" aria-live="polite">
+              {qty}
+            </span>
+            <button
+              type="button"
+              className="btn btn-stepper"
+              aria-label="Increase quantity"
+              onClick={() => setQty((q) => q + 1)}
+            >
+              +
+            </button>
+          </div>
+
+          <div className="edit-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={busy || !selectedProductId || !selectedVariantId}
+              onClick={handleSave}
+            >
+              Save
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={busy}
+              onClick={() => setEditing(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </article>
+  );
+}
