@@ -399,84 +399,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.clarification-box {
-  background: var(--status-clarify-bg);
-  border: 1px solid #fde68a;
-  border-radius: 8px;
-  padding: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.clarification-question-row {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-
-.clarification-icon {
-  width: 20px;
-  height: 20px;
-  border-radius: 999px;
-  background: var(--status-clarify-text);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-.clarification-question {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: #78350f;
-}
-
-.clarification-options {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.btn-option {
-  width: 100%;
-  min-height: 48px;
-  padding: var(--space-3) var(--space-4);
-  justify-content: space-between;
-  gap: var(--space-3);
-  text-align: left;
-  background: var(--card);
-  border: 1px solid #fcd34d;
-  color: var(--text);
-  font-weight: 500;
-}
-
-.btn-option:hover:not(:disabled) {
-  background: #fefce8;
-  border-color: var(--status-clarify);
-}
-
-.btn-option:active:not(:disabled) {
-  background: #fef3c7;
-  transform: scale(0.99);
-}
-
-.option-label {
-  min-width: 0;
-  word-break: break-word;
-}
-
-.option-price {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-
 .not-on-list-box {
   background: #fef2f2;
   border: 1px solid #fecaca;
@@ -493,23 +415,126 @@ body {
   gap: 8px;
 }
 
-/* Edit panel */
-.edit-panel {
+/* Single decision stepper panel */
+.decision-panel {
   border-top: 1px solid var(--border);
-  padding-top: 10px;
+  padding-top: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-3);
+}
+
+.decision-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.step-indicator {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+}
+
+.btn-link {
+  min-height: 44px;
+  padding: 6px 4px;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.decision-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.decision-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.option-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.option-row {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  justify-content: space-between;
+  gap: var(--space-3);
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.option-row:hover:not(:disabled) {
+  border-color: #9ca3af;
+  background: #f9fafb;
+}
+
+.option-row-selected {
+  border: 2px solid var(--primary);
+  background: #f0fdfa;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.option-row-selected:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: #f0fdfa;
+}
+
+.option-label {
+  min-width: 0;
+  word-break: break-word;
+}
+
+.option-right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.option-price {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.option-check-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.step-nav-btn {
+  align-self: flex-start;
 }
 
 .edit-label {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
-}
-
-.product-search-wrap {
-  position: relative;
 }
 
 .text-input {
@@ -525,7 +550,7 @@ body {
 
 .product-dropdown {
   list-style: none;
-  margin: 4px 0 0;
+  margin: 0;
   padding: 4px;
   max-height: 200px;
   overflow-y: auto;
@@ -538,6 +563,10 @@ body {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   text-align: left;
   background: transparent;
   border: none;
@@ -548,8 +577,8 @@ body {
 }
 
 .dropdown-item-active {
-  background: #eff6ff;
-  font-weight: 600;
+  background: #f0fdfa;
+  font-weight: 700;
 }
 
 .dropdown-empty {
@@ -558,47 +587,63 @@ body {
   color: var(--muted);
 }
 
-.variant-picker {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.btn-variant {
-  width: 100%;
-  justify-content: space-between;
-  background: #ffffff;
-  border: 1px solid var(--border);
-  font-weight: 500;
-}
-
-.btn-variant-selected {
-  border-color: var(--primary);
-  background: #eff6ff;
-  color: #1e3a8a;
+.qty-prompt-label {
+  font-size: 13px;
   font-weight: 600;
+  color: var(--muted);
 }
 
 .qty-stepper {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .btn-stepper {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
   padding: 0;
   border: 1px solid var(--border);
   background: #ffffff;
-  font-size: 20px;
+  font-size: 22px;
+  line-height: 1;
 }
 
-.qty-value {
-  min-width: 32px;
-  text-align: center;
-  font-size: 16px;
+.qty-input {
+  width: 72px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--text);
+  font-size: 18px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.live-summary-strip {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.live-summary-empty {
+  background: #f9fafb;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+}
+
+.live-summary-active {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  color: var(--text);
+  font-weight: 600;
 }
 
 .edit-actions {

@@ -1,10 +1,12 @@
-import { useMemo, useState } from "react";
-import type {
-  ClarificationOption,
-  LineStatus,
-  OrderLine,
-  Product,
-} from "../../../shared/schemas";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { LineStatus, OrderLine, Product } from "../../../shared/schemas";
+import {
+  computeInitialDraft,
+  getStepMeta,
+  matchVariantBySizePhrase,
+  type LineDraft,
+  type StepKind,
+} from "./lineClarification";
 
 interface LineCardProps {
   line: OrderLine;
@@ -112,6 +114,23 @@ function StatusIcon({ status }: { status: LineStatus }) {
   }
 }
 
+function CheckIcon() {
+  return (
+    <svg
+      className="option-check-icon"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+    </svg>
+  );
+}
+
 export function LineCard({
   line,
   catalog,
@@ -121,12 +140,23 @@ export function LineCard({
   onEdit,
   onRemove,
 }: LineCardProps) {
-  const [editing, setEditing] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(
+    () => line.status === "NEEDS_CLARIFICATION",
+  );
+  const [draft, setDraft] = useState<LineDraft>(() =>
+    computeInitialDraft(line, catalog),
+  );
   const [search, setSearch] = useState("");
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [selectedProductId, setSelectedProductId] = useState<string>("");
-  const [selectedVariantId, setSelectedVariantId] = useState<string>("");
-  const [qty, setQty] = useState<number | null>(null);
+  const prevLineIdRef = useRef(line.lineId);
+
+  useEffect(() => {
+    if (prevLineIdRef.current !== line.lineId) {
+      prevLineIdRef.current = line.lineId;
+      setPanelOpen(line.status === "NEEDS_CLARIFICATION");
+      setDraft(computeInitialDraft(line, catalog));
+      setSearch("");
+    }
+  }, [line, catalog]);
 
   const productById = useMemo(
     () => new Map(catalog.map((p) => [p.id, p])),
@@ -140,9 +170,12 @@ export function LineCard({
     (v) => v.id === line.resolved?.variantId,
   );
 
-  const selectedProduct = selectedProductId
-    ? productById.get(selectedProductId)
+  const selectedProduct = draft.productId
+    ? productById.get(draft.productId)
     : undefined;
+  const selectedVariant = selectedProduct?.variants.find(
+    (v) => v.id === draft.variantId,
+  );
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -156,83 +189,139 @@ export function LineCard({
     );
   }, [catalog, search]);
 
-  const openEditor = (presetProductId?: string, presetVariantId?: string) => {
-    const initProductId =
-      presetProductId ??
-      line.resolved?.productId ??
-      line.candidates[0]?.productId ??
-      catalog[0]?.id ??
-      "";
-    const initProduct = productById.get(initProductId);
-    const initVariantId =
-      presetVariantId ??
-      ((!presetProductId && line.resolved?.variantId) ||
-        initProduct?.variants[0]?.id ||
-        "");
-    setSelectedProductId(initProductId);
-    setSelectedVariantId(initVariantId);
-    setSearch(initProduct?.name ?? "");
-    setQty(line.resolved?.qty ?? line.parsed.qty ?? null);
-    setDropdownOpen(false);
-    setEditing(true);
+  const openStepper = () => {
+    setDraft(computeInitialDraft(line, catalog));
+    setSearch("");
+    setPanelOpen(true);
+  };
+
+  const closeStepper = () => {
+    setDraft(computeInitialDraft(line, catalog));
+    setSearch("");
+    setPanelOpen(false);
   };
 
   const handleSelectProduct = (product: Product) => {
-    setSelectedProductId(product.id);
-    setSearch(product.name);
-    setSelectedVariantId(product.variants[0]?.id ?? "");
-    setDropdownOpen(false);
+    setDraft((prev) => ({
+      ...prev,
+      productId: product.id,
+      variantId: "",
+      step: prev.ambiguousNumber !== null ? "ambiguity" : "size",
+    }));
+  };
+
+  const handleAmbiguityChoice = (choice: "qty" | "size") => {
+    if (!draft.ambiguousNumber) return;
+    const num = Number(draft.ambiguousNumber);
+    if (choice === "qty") {
+      setDraft((prev) => ({
+        ...prev,
+        ambiguousChoice: "qty",
+        qty: num > 0 ? num : null,
+        variantId: "",
+        step: "size",
+      }));
+      return;
+    }
+
+    const matched =
+      matchVariantBySizePhrase(selectedProduct, `${draft.ambiguousNumber}kg`) ??
+      matchVariantBySizePhrase(selectedProduct, `${draft.ambiguousNumber}l`) ??
+      matchVariantBySizePhrase(selectedProduct, `${draft.ambiguousNumber}g`);
+
+    setDraft((prev) => ({
+      ...prev,
+      ambiguousChoice: "size",
+      variantId: matched?.id ?? "",
+      qty: null,
+      step: matched ? "qty" : "size",
+    }));
+  };
+
+  const handleSelectVariant = (variantId: string) => {
+    setDraft((prev) => ({
+      ...prev,
+      variantId,
+      step: prev.qty === null ? "qty" : prev.step,
+    }));
+  };
+
+  const handleQtyInputChange = (rawValue: string) => {
+    const digitsOnly = rawValue.replace(/[^0-9]/g, "");
+    if (!digitsOnly) {
+      setDraft((prev) => ({ ...prev, qty: null }));
+      return;
+    }
+    const parsed = Number.parseInt(digitsOnly, 10);
+    setDraft((prev) => ({
+      ...prev,
+      qty: Number.isFinite(parsed) && parsed > 0 ? parsed : null,
+    }));
   };
 
   const handleSave = async () => {
-    if (!selectedProductId || !selectedVariantId || qty === null || qty <= 0) {
+    if (
+      !draft.productId ||
+      !draft.variantId ||
+      draft.qty === null ||
+      draft.qty <= 0
+    ) {
       return;
     }
     await onEdit(line.lineId, {
-      productId: selectedProductId,
-      variantId: selectedVariantId,
-      qty,
+      productId: draft.productId,
+      variantId: draft.variantId,
+      qty: draft.qty,
     });
-    setEditing(false);
+    setPanelOpen(false);
   };
 
-  const handleClarificationTap = async (opt: ClarificationOption) => {
-    const knownQty = line.resolved?.qty ?? line.parsed.qty;
-    if (opt.productId && opt.variantId) {
-      if (knownQty !== null && knownQty > 0) {
-        await onEdit(line.lineId, {
-          productId: opt.productId,
-          variantId: opt.variantId,
-          qty: knownQty,
-        });
-        return;
-      }
-      openEditor(opt.productId, opt.variantId);
-      return;
-    }
-    if (opt.productId) {
-      const prod = productById.get(opt.productId);
-      if (
-        prod &&
-        prod.variants.length === 1 &&
-        knownQty !== null &&
-        knownQty > 0
-      ) {
-        await onEdit(line.lineId, {
-          productId: prod.id,
-          variantId: prod.variants[0].id,
-          qty: knownQty,
-        });
-        return;
-      }
-      openEditor(opt.productId);
-      return;
-    }
-    openEditor();
+  const goToStep = (step: StepKind) => {
+    setDraft((prev) => ({ ...prev, step }));
   };
+
+  const stepMeta = getStepMeta(draft);
+  const canSave =
+    !busy &&
+    Boolean(draft.productId) &&
+    Boolean(draft.variantId) &&
+    draft.qty !== null &&
+    draft.qty > 0;
+
+  const summaryText = useMemo(() => {
+    if (!selectedVariant && draft.qty === null) {
+      return null;
+    }
+    if (selectedProduct && selectedVariant && draft.qty !== null && draft.qty > 0) {
+      const total = (selectedVariant.price * draft.qty).toLocaleString("en-IN");
+      return `${selectedProduct.name} - ${selectedVariant.label} x ${draft.qty} = Rs ${total}`;
+    }
+    if (selectedProduct && selectedVariant) {
+      return `${selectedProduct.name} - ${selectedVariant.label} (Rs ${selectedVariant.price.toLocaleString("en-IN")})`;
+    }
+    if (draft.qty !== null && draft.qty > 0) {
+      const unitWord = draft.qty === 1 ? "pack" : "packs";
+      const prefix = selectedProduct ? `${selectedProduct.name} - ` : "";
+      return `${prefix}${draft.qty} ${unitWord}`;
+    }
+    return null;
+  }, [selectedProduct, selectedVariant, draft.qty]);
 
   const badge = STATUS_META[line.status];
   const writtenText = line.parsed.productPhrase || line.rawText;
+
+  const stepTitle = (() => {
+    switch (draft.step) {
+      case "product":
+        return "Pick a product";
+      case "ambiguity":
+        return `What does ${draft.ambiguousNumber} mean?`;
+      case "size":
+        return "Pick a size";
+      case "qty":
+        return "How many?";
+    }
+  })();
 
   return (
     <article
@@ -276,7 +365,7 @@ export function LineCard({
           <dt>Qty</dt>
           <dd className="detail-qty-value">
             {line.resolved?.qty ?? line.parsed.qty ?? (
-              <span className="detail-placeholder">Not set</span>
+              <span className="detail-placeholder">—</span>
             )}
           </dd>
         </div>
@@ -294,69 +383,19 @@ export function LineCard({
         </div>
       </dl>
 
-      {line.status === "NEEDS_CLARIFICATION" &&
-        line.clarification &&
-        !isConfirmed && (
-          <div className="clarification-box">
-            <div className="clarification-question-row">
-              <span className="clarification-icon" aria-hidden="true">
-                ?
-              </span>
-              <p className="clarification-question">
-                {line.clarification.question}
-              </p>
-            </div>
-            <div className="clarification-options">
-              {line.clarification.options.map((opt, idx) => {
-                const optProduct = opt.productId
-                  ? productById.get(opt.productId)
-                  : undefined;
-                const optVariant = opt.variantId
-                  ? optProduct?.variants.find((v) => v.id === opt.variantId)
-                  : undefined;
-                const isQtyOption = /^\d+$/.test(opt.label.trim());
-                const leftLabel = isQtyOption
-                  ? `${opt.label} × ${optVariant?.label ?? "unit"}`
-                  : optVariant
-                    ? optVariant.label
-                    : opt.label;
-                const rightPrice = optVariant
-                  ? isQtyOption
-                    ? `₹${(Number(opt.label) * optVariant.price).toLocaleString("en-IN")}`
-                    : `₹${optVariant.price.toLocaleString("en-IN")}`
-                  : null;
-                return (
-                  <button
-                    key={`${opt.label}-${idx}`}
-                    type="button"
-                    className="btn btn-option"
-                    disabled={busy}
-                    onClick={() => handleClarificationTap(opt)}
-                  >
-                    <span className="option-label">{leftLabel}</span>
-                    {rightPrice && (
-                      <span className="option-price">{rightPrice}</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-      {line.status === "NOT_ON_LIST" && (
+      {line.status === "NOT_ON_LIST" && !panelOpen && (
         <div className="not-on-list-box" role="note">
           Not on our list
         </div>
       )}
 
-      {!isConfirmed && !editing && (
+      {!isConfirmed && !panelOpen && (
         <div className="line-actions">
           <button
             type="button"
             className="btn btn-secondary"
             disabled={busy}
-            onClick={() => openEditor()}
+            onClick={openStepper}
           >
             Edit
           </button>
@@ -371,112 +410,245 @@ export function LineCard({
         </div>
       )}
 
-      {editing && !isConfirmed && (
-        <div className="edit-panel">
-          <label className="edit-label" htmlFor={`search-${line.lineId}`}>
-            Product
-          </label>
-          <div className="product-search-wrap">
-            <input
-              id={`search-${line.lineId}`}
-              type="text"
-              className="text-input"
-              value={search}
-              placeholder="Search catalog..."
-              onFocus={() => setDropdownOpen(true)}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setDropdownOpen(true);
-              }}
-            />
-            {dropdownOpen && (
+      {panelOpen && !isConfirmed && (
+        <div className="decision-panel" data-step={draft.step}>
+          <div className="decision-header">
+            <span className="step-indicator">
+              Step {stepMeta.current} of {stepMeta.total}
+            </span>
+            {selectedProduct && draft.step !== "product" && (
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => goToStep("product")}
+              >
+                Change product
+              </button>
+            )}
+          </div>
+
+          <p className="decision-title">{stepTitle}</p>
+
+          {draft.step === "product" && (
+            <div className="decision-step-body">
+              {line.candidates.length > 0 && (
+                <div className="option-list">
+                  {line.candidates.slice(0, 3).map((c) => {
+                    const p = productById.get(c.productId);
+                    if (!p) return null;
+                    const isSelected = p.id === draft.productId;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className={`btn option-row ${
+                          isSelected ? "option-row-selected" : ""
+                        }`}
+                        aria-pressed={isSelected}
+                        onClick={() => handleSelectProduct(p)}
+                      >
+                        <span className="option-label">{p.name}</span>
+                        {isSelected && <CheckIcon />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <label
+                className="edit-label"
+                htmlFor={`search-${line.lineId}`}
+              >
+                Search catalog
+              </label>
+              <input
+                id={`search-${line.lineId}`}
+                type="text"
+                className="text-input"
+                value={search}
+                placeholder="Search catalog..."
+                onChange={(e) => setSearch(e.target.value)}
+              />
               <ul className="product-dropdown" role="listbox">
                 {filteredProducts.length === 0 ? (
                   <li className="dropdown-empty">No matching products</li>
                 ) : (
-                  filteredProducts.map((p) => (
-                    <li key={p.id}>
-                      <button
-                        type="button"
-                        className={`dropdown-item ${
-                          p.id === selectedProductId ? "dropdown-item-active" : ""
-                        }`}
-                        onClick={() => handleSelectProduct(p)}
-                      >
-                        {p.name}
-                      </button>
-                    </li>
-                  ))
+                  filteredProducts.map((p) => {
+                    const isSelected = p.id === draft.productId;
+                    return (
+                      <li key={p.id}>
+                        <button
+                          type="button"
+                          className={`dropdown-item ${
+                            isSelected ? "dropdown-item-active" : ""
+                          }`}
+                          onClick={() => handleSelectProduct(p)}
+                        >
+                          <span>{p.name}</span>
+                          {isSelected && <CheckIcon />}
+                        </button>
+                      </li>
+                    );
+                  })
                 )}
               </ul>
-            )}
-          </div>
-
-          {selectedProduct && (
-            <>
-              <span className="edit-label">Size / Variant</span>
-              <div className="variant-picker">
-                {selectedProduct.variants.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    className={`btn btn-variant ${
-                      v.id === selectedVariantId ? "btn-variant-selected" : ""
-                    }`}
-                    onClick={() => setSelectedVariantId(v.id)}
-                  >
-                    <span>{v.label}</span>
-                    <span>₹{v.price}</span>
-                  </button>
-                ))}
-              </div>
-            </>
+            </div>
           )}
 
-          <span className="edit-label">Quantity</span>
-          <div className="qty-stepper">
-            <button
-              type="button"
-              className="btn btn-stepper"
-              aria-label="Decrease quantity"
-              disabled={qty === null || qty <= 1}
-              onClick={() => setQty((q) => (q === null ? null : Math.max(1, q - 1)))}
-            >
-              −
-            </button>
-            <span className="qty-value" aria-live="polite">
-              {qty ?? <span className="detail-placeholder">Not set</span>}
-            </span>
-            <button
-              type="button"
-              className="btn btn-stepper"
-              aria-label="Increase quantity"
-              onClick={() => setQty((q) => (q === null ? 1 : q + 1))}
-            >
-              +
-            </button>
+          {draft.step === "ambiguity" && draft.ambiguousNumber !== null && (
+            <div className="decision-step-body">
+              <div className="option-list">
+                <button
+                  type="button"
+                  className={`btn option-row ${
+                    draft.ambiguousChoice === "qty" ? "option-row-selected" : ""
+                  }`}
+                  aria-pressed={draft.ambiguousChoice === "qty"}
+                  onClick={() => handleAmbiguityChoice("qty")}
+                >
+                  <span className="option-label">
+                    {draft.ambiguousNumber} packs (pick size next)
+                  </span>
+                  {draft.ambiguousChoice === "qty" && <CheckIcon />}
+                </button>
+                <button
+                  type="button"
+                  className={`btn option-row ${
+                    draft.ambiguousChoice === "size" ? "option-row-selected" : ""
+                  }`}
+                  aria-pressed={draft.ambiguousChoice === "size"}
+                  onClick={() => handleAmbiguityChoice("size")}
+                >
+                  <span className="option-label">
+                    {draft.ambiguousNumber} kg size (pick quantity next)
+                  </span>
+                  {draft.ambiguousChoice === "size" && <CheckIcon />}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {draft.step === "size" && selectedProduct && (
+            <div className="decision-step-body">
+              <div className="option-list">
+                {selectedProduct.variants.map((v) => {
+                  const isSelected = v.id === draft.variantId;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      className={`btn option-row ${
+                        isSelected ? "option-row-selected" : ""
+                      }`}
+                      aria-pressed={isSelected}
+                      onClick={() => handleSelectVariant(v.id)}
+                    >
+                      <span className="option-label">{v.label}</span>
+                      <span className="option-right">
+                        <span className="option-price">
+                          ₹{v.price.toLocaleString("en-IN")}
+                        </span>
+                        {isSelected && <CheckIcon />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {draft.variantId && (
+                <button
+                  type="button"
+                  className="btn btn-secondary step-nav-btn"
+                  onClick={() => goToStep("qty")}
+                >
+                  Next: Quantity
+                </button>
+              )}
+            </div>
+          )}
+
+          {draft.step === "qty" && (
+            <div className="decision-step-body">
+              <label
+                className="qty-prompt-label"
+                htmlFor={`qty-${line.lineId}`}
+              >
+                Choose quantity
+              </label>
+              <div className="qty-stepper">
+                <button
+                  type="button"
+                  className="btn btn-stepper"
+                  aria-label="Decrease quantity"
+                  disabled={draft.qty === null || draft.qty <= 1}
+                  onClick={() =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      qty: prev.qty === null ? null : Math.max(1, prev.qty - 1),
+                    }))
+                  }
+                >
+                  −
+                </button>
+                <input
+                  id={`qty-${line.lineId}`}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  className="qty-input"
+                  placeholder="0"
+                  aria-label="Quantity"
+                  value={draft.qty === null ? "" : String(draft.qty)}
+                  onChange={(e) => handleQtyInputChange(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="btn btn-stepper"
+                  aria-label="Increase quantity"
+                  onClick={() =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      qty: prev.qty === null ? 1 : prev.qty + 1,
+                    }))
+                  }
+                >
+                  +
+                </button>
+              </div>
+              {selectedProduct && (
+                <button
+                  type="button"
+                  className="btn-link"
+                  onClick={() => goToStep("size")}
+                >
+                  ← Change size
+                </button>
+              )}
+            </div>
+          )}
+
+          <div
+            className={`live-summary-strip ${
+              summaryText ? "live-summary-active" : "live-summary-empty"
+            }`}
+            aria-live="polite"
+          >
+            {summaryText ?? "Nothing selected yet"}
           </div>
 
           <div className="edit-actions">
             <button
               type="button"
               className="btn btn-primary"
-              disabled={
-                busy ||
-                !selectedProductId ||
-                !selectedVariantId ||
-                qty === null ||
-                qty <= 0
-              }
+              disabled={!canSave}
               onClick={handleSave}
             >
-              Save
+              Save line
             </button>
             <button
               type="button"
               className="btn btn-secondary"
               disabled={busy}
-              onClick={() => setEditing(false)}
+              onClick={closeStepper}
             >
               Cancel
             </button>
