@@ -298,21 +298,41 @@ export function LineCard({
         line.clarification &&
         !isConfirmed && (
           <div className="clarification-box">
-            <p className="clarification-question">
-              {line.clarification.question}
-            </p>
+            <div className="clarification-question-row">
+              <span className="clarification-icon" aria-hidden="true">
+                ?
+              </span>
+              <p className="clarification-question">
+                {line.clarification.question}
+              </p>
+            </div>
             <div className="clarification-options">
-              {line.clarification.options.map((opt, idx) => (
-                <button
-                  key={`${opt.label}-${idx}`}
-                  type="button"
-                  className="btn btn-option"
-                  disabled={busy}
-                  onClick={() => handleClarificationTap(opt)}
-                >
-                  {opt.label}
-                </button>
-              ))}
+              {line.clarification.options.map((opt, idx) => {
+                const optProduct = opt.productId
+                  ? productById.get(opt.productId)
+                  : undefined;
+                const optVariant = opt.variantId
+                  ? optProduct?.variants.find((v) => v.id === opt.variantId)
+                  : undefined;
+                const leftLabel = optVariant ? optVariant.label : opt.label;
+                const rightPrice = optVariant
+                  ? `₹${optVariant.price.toLocaleString("en-IN")}`
+                  : null;
+                return (
+                  <button
+                    key={`${opt.label}-${idx}`}
+                    type="button"
+                    className="btn btn-option"
+                    disabled={busy}
+                    onClick={() => handleClarificationTap(opt)}
+                  >
+                    <span className="option-label">{leftLabel}</span>
+                    {rightPrice && (
+                      <span className="option-price">{rightPrice}</span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
