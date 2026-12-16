@@ -5,6 +5,7 @@ export const VariantSchema = z.object({
   label: z.string().min(1),
   unit: z.string().min(1),
   price: z.number().positive(),
+  inStock: z.boolean().optional(),
 });
 
 export type Variant = z.infer<typeof VariantSchema>;
@@ -132,6 +133,10 @@ export const OrderStateSchema = z.enum(["DRAFT", "CONFIRMED"]);
 
 export type OrderState = z.infer<typeof OrderStateSchema>;
 
+export const ConfirmationSourceSchema = z.enum(["AUTO", "USER"]);
+
+export type ConfirmationSource = z.infer<typeof ConfirmationSourceSchema>;
+
 export const OrderSchema = z.object({
   orderId: z.string().min(1),
   imageRef: z.string().min(1),
@@ -139,6 +144,7 @@ export const OrderSchema = z.object({
   total: z.number().nonnegative(),
   summary: OrderSummarySchema,
   state: OrderStateSchema,
+  confirmationSource: ConfirmationSourceSchema.optional(),
 });
 
 export type Order = z.infer<typeof OrderSchema>;
