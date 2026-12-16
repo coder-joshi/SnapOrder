@@ -16,6 +16,18 @@ export function ReviewFooter({
 }: ReviewFooterProps) {
   const resolvedCount = order.summary.matched + order.summary.edited;
   const isConfirmed = order.state === "CONFIRMED";
+  const blockingCount = gate.blockingLineIds.length;
+  const firstBlockingId = gate.blockingLineIds[0];
+
+  const handleScrollToFirstBlocking = () => {
+    if (!firstBlockingId) return;
+    const target = document.querySelector(
+      `[data-line-id="${CSS.escape(firstBlockingId)}"]`,
+    );
+    if (target instanceof HTMLElement) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
 
   return (
     <footer className="sticky-footer">
@@ -24,15 +36,23 @@ export function ReviewFooter({
           <div className="footer-summary">
             {resolvedCount} of {order.summary.totalLines} lines matched
           </div>
-          {!isConfirmed && gate.blockingLineIds.length > 0 && (
-            <div className="footer-blocking">
-              Resolve: {gate.blockingLineIds.join(", ")}
-            </div>
+          {!isConfirmed && blockingCount > 0 && (
+            <button
+              type="button"
+              className="footer-blocking-btn"
+              onClick={handleScrollToFirstBlocking}
+            >
+              {blockingCount === 1
+                ? "1 line needs attention"
+                : `${blockingCount} lines need attention`}
+            </button>
           )}
         </div>
 
         <div className="footer-right">
-          <div className="footer-total">₹{order.total}</div>
+          <div className="footer-total">
+            ₹{order.total.toLocaleString("en-IN")}
+          </div>
           <button
             type="button"
             className="btn btn-primary btn-confirm"
