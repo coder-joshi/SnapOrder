@@ -1,0 +1,37 @@
+[
+  {
+    "rawText": "2x tata namak 1kg",
+    "expectedProductId": "tata-salt",
+    "expectedVariantId": "tata-salt-1kg",
+    "expectedQty": 2,
+    "expectedStatus": "MATCHED"
+  },
+  {
+    "rawText": "1 ashirvad atta 5kg",
+    "expectedProductId": "aashirvaad-atta",
+    "expectedVariantId": "aashirvaad-atta-5kg",
+    "expectedQty": 1,
+    "expectedStatus": "MATCHED"
+  },
+  {
+    "rawText": "1 chawal",
+    "expectedProductId": null,
+    "expectedVariantId": null,
+    "expectedQty": null,
+    "expectedStatus": "NEEDS_CLARIFICATION"
+  },
+  {
+    "rawText": "toor dal 1kg",
+    "expectedProductId": null,
+    "expectedVariantId": null,
+    "expectedQty": null,
+    "expectedStatus": "NEEDS_CLARIFICATION"
+  },
+  {
+    "rawText": "1 quinoa 500g",
+    "expectedProductId": null,
+    "expectedVariantId": null,
+    "expectedQty": null,
+    "expectedStatus": "NOT_ON_LIST"
+  }
+]

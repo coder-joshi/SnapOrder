@@ -71,6 +71,53 @@ const SPECS: SyntheticSpec[] = [
       { text: "2 Oat Milk 1L" },
     ],
   },
+  {
+    filename: "synthetic-hindi-aliases.png",
+    fontName: "Segoe Script",
+    fontSize: 27,
+    bgHex: "#FBF9F1",
+    inkHex: "#1B3B82",
+    ruled: true,
+    slantDeg: 1.8,
+    lines: [
+      { text: "2x tata namak 1kg" },
+      { text: "1 ashirvad atta 5kg" },
+      { text: "1 chawal" },
+      { text: "toor dal 1kg" },
+      { text: "1 quinoa 500g" },
+    ],
+  },
+  {
+    filename: "synthetic-numbered-list.png",
+    fontName: "Segoe Print",
+    fontSize: 25,
+    bgHex: "#F7F2E7",
+    inkHex: "#2B2118",
+    ruled: false,
+    slantDeg: -1.0,
+    lines: [
+      { text: "1. 2 Fortune Oil 1 ltr" },
+      { text: "2) 1 Rajdhani Besan 500gm" },
+      { text: "- 3 maggie 70g" },
+      { text: "4. 1 Kurkure" },
+      { text: "5. 2 Almond Milk 1L" },
+    ],
+  },
+  {
+    filename: "synthetic-clean-all-matched.png",
+    fontName: "Ink Free",
+    fontSize: 28,
+    bgHex: "#FFFFFF",
+    inkHex: "#141414",
+    ruled: true,
+    slantDeg: 0.5,
+    lines: [
+      { text: "2 Tata Salt 1kg" },
+      { text: "1 India Gate Basmati Rice 5kg" },
+      { text: "2 Madhur Sugar 1kg" },
+      { text: "1 Rajdhani Poha 500g" },
+    ],
+  },
 ];
 
 function renderWithPowerShell(spec: SyntheticSpec, outPath: string): void {

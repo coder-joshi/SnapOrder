@@ -1,0 +1,37 @@
+[
+  {
+    "rawText": "1. 2 Fortune Oil 1 ltr",
+    "expectedProductId": "fortune-sunflower-oil",
+    "expectedVariantId": "fortune-oil-1l",
+    "expectedQty": 2,
+    "expectedStatus": "MATCHED"
+  },
+  {
+    "rawText": "2) 1 Rajdhani Besan 500gm",
+    "expectedProductId": "rajdhani-besan",
+    "expectedVariantId": "rajdhani-besan-500g",
+    "expectedQty": 1,
+    "expectedStatus": "MATCHED"
+  },
+  {
+    "rawText": "- 3 maggie 70g",
+    "expectedProductId": "maggi-masala-noodles",
+    "expectedVariantId": "maggi-70g",
+    "expectedQty": 3,
+    "expectedStatus": "MATCHED"
+  },
+  {
+    "rawText": "4. 1 Kurkure",
+    "expectedProductId": null,
+    "expectedVariantId": null,
+    "expectedQty": null,
+    "expectedStatus": "NEEDS_CLARIFICATION"
+  },
+  {
+    "rawText": "5. 2 Almond Milk 1L",
+    "expectedProductId": null,
+    "expectedVariantId": null,
+    "expectedQty": null,
+    "expectedStatus": "NOT_ON_LIST"
+  }
+]

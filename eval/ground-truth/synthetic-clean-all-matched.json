@@ -1,0 +1,30 @@
+[
+  {
+    "rawText": "2 Tata Salt 1kg",
+    "expectedProductId": "tata-salt",
+    "expectedVariantId": "tata-salt-1kg",
+    "expectedQty": 2,
+    "expectedStatus": "MATCHED"
+  },
+  {
+    "rawText": "1 India Gate Basmati Rice 5kg",
+    "expectedProductId": "india-gate-basmati-rice",
+    "expectedVariantId": "india-gate-5kg",
+    "expectedQty": 1,
+    "expectedStatus": "MATCHED"
+  },
+  {
+    "rawText": "2 Madhur Sugar 1kg",
+    "expectedProductId": "madhur-sugar",
+    "expectedVariantId": "madhur-sugar-1kg",
+    "expectedQty": 2,
+    "expectedStatus": "MATCHED"
+  },
+  {
+    "rawText": "1 Rajdhani Poha 500g",
+    "expectedProductId": "rajdhani-poha",
+    "expectedVariantId": "rajdhani-poha-500g",
+    "expectedQty": 1,
+    "expectedStatus": "MATCHED"
+  }
+]
