@@ -19,6 +19,13 @@ import {
   type ExtractionService,
   type RawLine,
 } from "../server/pipeline/extract.ts";
+import { buildAuditEntry, JsonlAuditLogger } from "../server/policy/audit.ts";
+import {
+  createDefaultPolicyRules,
+  decide,
+  DEFAULT_POLICY_CONFIG,
+  type PolicyDecisionType,
+} from "../server/policy/policy.ts";
 import { generateSyntheticImages } from "./generate-synthetic.ts";
 import {
   evaluateImage,
@@ -139,12 +146,35 @@ async function loadCases(refreshCache: boolean): Promise<EvalCase[]> {
   return cases;
 }
 
+interface PolicyCaseResult {
+  imageName: string;
+  decision: PolicyDecisionType;
+  failedRules: string[];
+  isWrongAutoConfirm: boolean;
+}
+
+interface PolicyEvalSummary {
+  totalOrders: number;
+  autoConfirmedCount: number;
+  autoConfirmRate: number;
+  wrongAutoConfirmCount: number;
+  wrongAutoConfirmRate: number;
+  cases: PolicyCaseResult[];
+}
+
 function evaluateCases(
   cases: EvalCase[],
   config: PipelineConfig,
-): EvalSummary {
-  const catalog = new JsonCatalogRepository().all();
+  auditLogger?: JsonlAuditLogger,
+): { summary: EvalSummary; policySummary: PolicyEvalSummary } {
+  const catalogRepo = new JsonCatalogRepository();
+  const catalog = catalogRepo.all();
+  const policyRules = createDefaultPolicyRules(
+    DEFAULT_POLICY_CONFIG,
+    catalogRepo,
+  );
 
+  const policyCases: PolicyCaseResult[] = [];
   const imageResults = cases.map((c) => {
     const order = buildOrderFromLines({
       orderId: `eval-${c.name}`,
@@ -153,14 +183,63 @@ function evaluateCases(
       catalog,
       config,
     });
-    return evaluateImage(c.name, c.groundTruth, order.lines);
+    const imageResult = evaluateImage(c.name, c.groundTruth, order.lines);
+
+    const policyResult = decide(order, policyRules);
+    auditLogger?.log(
+      buildAuditEntry(
+        order,
+        policyResult,
+        DEFAULT_POLICY_CONFIG.THRESHOLDS_VERSION,
+        true,
+      ),
+    );
+
+    const hasWrongLine =
+      imageResult.silentWrongCount > 0 ||
+      imageResult.extraLines.length > 0 ||
+      imageResult.lines.some((l) => !l.isOverallCorrect);
+    const isWrongAutoConfirm =
+      policyResult.decision === "AUTO_CONFIRM" && hasWrongLine;
+
+    policyCases.push({
+      imageName: c.name,
+      decision: policyResult.decision,
+      failedRules: policyResult.failedRules,
+      isWrongAutoConfirm,
+    });
+
+    return imageResult;
   });
 
-  return summarizeEval(imageResults);
+  const summary = summarizeEval(imageResults);
+  const totalOrders = policyCases.length;
+  const autoConfirmedCount = policyCases.filter(
+    (p) => p.decision === "AUTO_CONFIRM",
+  ).length;
+  const wrongAutoConfirmCount = policyCases.filter(
+    (p) => p.isWrongAutoConfirm,
+  ).length;
+
+  return {
+    summary,
+    policySummary: {
+      totalOrders,
+      autoConfirmedCount,
+      autoConfirmRate: totalOrders === 0 ? 0 : autoConfirmedCount / totalOrders,
+      wrongAutoConfirmCount,
+      wrongAutoConfirmRate:
+        autoConfirmedCount === 0
+          ? 0
+          : wrongAutoConfirmCount / autoConfirmedCount,
+      cases: policyCases,
+    },
+  };
 }
 
 function formatReportMarkdown(
   summary: EvalSummary,
+  policySummary: PolicyEvalSummary,
   config: PipelineConfig,
 ): string {
   const lines: string[] = [];
@@ -251,6 +330,29 @@ function formatReportMarkdown(
     }
   }
   lines.push("");
+  lines.push("## Auto-Confirm Policy");
+  lines.push("");
+  lines.push(
+    `**Policy Config:** \`AUTO_THRESHOLD=${DEFAULT_POLICY_CONFIG.AUTO_THRESHOLD}\`, \`MIN_LEGIBILITY=${DEFAULT_POLICY_CONFIG.MIN_LEGIBILITY}\`, \`MAX_ORDER_TOTAL=${DEFAULT_POLICY_CONFIG.MAX_ORDER_TOTAL}\`, \`MAX_QTY_PER_LINE=${DEFAULT_POLICY_CONFIG.MAX_QTY_PER_LINE}\`, \`THRESHOLDS_VERSION=${DEFAULT_POLICY_CONFIG.THRESHOLDS_VERSION}\``,
+  );
+  lines.push("");
+  lines.push("| Metric | Value |");
+  lines.push("| --- | --- |");
+  lines.push(
+    `| Auto-confirm rate | ${pct(policySummary.autoConfirmRate)} (${policySummary.autoConfirmedCount}/${policySummary.totalOrders}) |`,
+  );
+  lines.push(
+    `| Wrong-auto-confirm rate (target = 0) | ${pct(policySummary.wrongAutoConfirmRate)} (${policySummary.wrongAutoConfirmCount}/${policySummary.autoConfirmedCount}) |`,
+  );
+  lines.push("");
+  lines.push("| Image | Decision | Failed Rules | Wrong Auto-Confirm |");
+  lines.push("| --- | --- | --- | --- |");
+  for (const c of policySummary.cases) {
+    lines.push(
+      `| ${c.imageName} | ${c.decision} | ${c.failedRules.join(", ") || "-"} | ${c.isWrongAutoConfirm} |`,
+    );
+  }
+  lines.push("");
   return lines.join("\n");
 }
 
@@ -261,7 +363,7 @@ function runSweep(cases: EvalCase[]): void {
   const rows: Array<Record<string, string | number>> = [];
   for (const MIN_SCORE of minScores) {
     for (const MARGIN of margins) {
-      const summary = evaluateCases(cases, {
+      const { summary } = evaluateCases(cases, {
         ...DEFAULT_PIPELINE_CONFIG,
         MIN_SCORE,
         MARGIN,
@@ -300,8 +402,17 @@ async function main(): Promise<void> {
     return;
   }
 
-  const summary = evaluateCases(cases, DEFAULT_PIPELINE_CONFIG);
-  const report = formatReportMarkdown(summary, DEFAULT_PIPELINE_CONFIG);
+  const auditLogger = new JsonlAuditLogger();
+  const { summary, policySummary } = evaluateCases(
+    cases,
+    DEFAULT_PIPELINE_CONFIG,
+    auditLogger,
+  );
+  const report = formatReportMarkdown(
+    summary,
+    policySummary,
+    DEFAULT_PIPELINE_CONFIG,
+  );
   writeFileSync(REPORT_PATH, report, "utf-8");
 
   console.log(
@@ -349,7 +460,30 @@ async function main(): Promise<void> {
     );
   }
 
+  console.log("\nAuto-Confirm Policy Replay:");
+  console.table([
+    {
+      AutoConfirmRate: `${pct(policySummary.autoConfirmRate)} (${policySummary.autoConfirmedCount}/${policySummary.totalOrders})`,
+      WrongAutoConfirmRate: `${pct(policySummary.wrongAutoConfirmRate)} (${policySummary.wrongAutoConfirmCount}/${policySummary.autoConfirmedCount})`,
+    },
+  ]);
+  console.table(
+    policySummary.cases.map((c) => ({
+      Image: c.imageName,
+      Decision: c.decision,
+      FailedRules: c.failedRules.join(", ") || "-",
+      WrongAutoConfirm: c.isWrongAutoConfirm,
+    })),
+  );
+
   console.log(`\n[eval] Report written to ${REPORT_PATH}`);
+
+  if (policySummary.wrongAutoConfirmCount > 0) {
+    console.error(
+      `[eval] FAIL: Wrong-auto-confirm count is ${policySummary.wrongAutoConfirmCount} (target = 0).`,
+    );
+    process.exitCode = 1;
+  }
 
   if (summary.silentWrongCount > 0) {
     console.error(
