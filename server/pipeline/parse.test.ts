@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { parseLine } from "./parse.js";
+import { parseLine } from "./parse.ts";
 
 describe("parseLine", () => {
+  it("parses leading qty + product + size ('2 Oat Milk 1L')", () => {
+    const res = parseLine("2 Oat Milk 1L");
+    expect(res.productPhrase).toBe("Oat Milk");
+    expect(res.sizePhrase).toBe("1l");
+    expect(res.qty).toBe(2);
+    expect(res.unitPhrase).toBeNull();
+  });
+
   it("parses product + qty + count unit ('Parle G 2 box')", () => {
     const res = parseLine("Parle G 2 box", {
       lineId: "l1",

@@ -1,4 +1,4 @@
-import { ParsedLineSchema, type ParsedLine } from "../../shared/schemas.js";
+import { ParsedLineSchema, type ParsedLine } from "../../shared/schemas.ts";
 
 const SIZE_UNIT_MAP: Record<string, string> = {
   kg: "kg",
@@ -163,11 +163,11 @@ export function parseLine(
     text = text.slice(0, trailingNumMatch.index).trim();
   }
 
-  // 5. Handle leading bare number without unit if qty is still null (e.g. "2 maggi")
+  // 5. Handle leading bare number without unit if qty is still null (e.g. "2 maggi", "2 Oat Milk 1L")
   const leadingNumRe = /^(\d+(?:\.\d+)?)\s+/;
   const leadingNumMatch = text.match(leadingNumRe);
-  if (leadingNumMatch && qty === null && sizePhrase === null) {
-    // Leading number before product name like "2 maggi" is qty
+  if (leadingNumMatch && qty === null) {
+    // Leading number before product name like "2 maggi" or "2 Oat Milk 1L" is qty
     qty = Number(leadingNumMatch[1]);
     text = text.slice(leadingNumMatch[0].length).trim();
   }
