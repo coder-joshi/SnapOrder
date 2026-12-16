@@ -1,7 +1,7 @@
 import { useEffect } from "react";
-import type { LineStatus, Order, Product } from "../../../shared/schemas";
+import type { Order, Product } from "../../../shared/schemas";
 import type { GateResult } from "../api";
-import { getAttentionLines, getCartLines } from "../orderHelpers";
+import { getCartLines } from "../orderHelpers";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -12,21 +12,7 @@ interface CartDrawerProps {
   onClose: () => void;
   onRemove: (lineId: string) => Promise<void>;
   onConfirm: () => Promise<void>;
-  onSelectAttentionLine: (lineId: string) => void;
 }
-
-const ATTENTION_STATUS_META: Record<
-  LineStatus,
-  { label: string; className: string }
-> = {
-  MATCHED: { label: "Matched", className: "badge-matched" },
-  NEEDS_CLARIFICATION: {
-    label: "Needs clarification",
-    className: "badge-clarify",
-  },
-  NOT_ON_LIST: { label: "Not on list", className: "badge-not-on-list" },
-  EDITED: { label: "Edited", className: "badge-edited" },
-};
 
 export function CartDrawer({
   isOpen,
@@ -37,7 +23,6 @@ export function CartDrawer({
   onClose,
   onRemove,
   onConfirm,
-  onSelectAttentionLine,
 }: CartDrawerProps) {
   useEffect(() => {
     if (!isOpen) return;
@@ -53,9 +38,7 @@ export function CartDrawer({
   if (!isOpen) return null;
 
   const cartLines = getCartLines(order);
-  const attentionLines = getAttentionLines(order);
   const isConfirmed = order.state === "CONFIRMED";
-
   const productMap = new Map(catalog.map((p) => [p.id, p]));
 
   return (
@@ -90,89 +73,52 @@ export function CartDrawer({
             </div>
           )}
 
-          <section className="cart-section" aria-label="In cart">
-            <h3 className="cart-section-title">In cart</h3>
+          {cartLines.length === 0 ? (
+            <p className="cart-empty">
+              Nothing in your cart yet. Resolve the lines to add them.
+            </p>
+          ) : (
+            <ul className="cart-item-list">
+              {cartLines.map((line) => {
+                const resolved = line.resolved!;
+                const product = productMap.get(resolved.productId);
+                const variant = product?.variants.find(
+                  (v) => v.id === resolved.variantId,
+                );
+                const productName =
+                  product?.name ?? line.parsed.productPhrase ?? line.rawText;
+                const sizeLabel = variant?.label ?? line.parsed.sizePhrase ?? "";
 
-            {cartLines.length === 0 ? (
-              <p className="cart-empty">
-                Nothing in your cart yet. Resolve the lines to add them.
-              </p>
-            ) : (
-              <ul className="cart-item-list">
-                {cartLines.map((line) => {
-                  const resolved = line.resolved!;
-                  const product = productMap.get(resolved.productId);
-                  const variant = product?.variants.find(
-                    (v) => v.id === resolved.variantId,
-                  );
-                  const productName =
-                    product?.name ?? line.parsed.productPhrase ?? line.rawText;
-                  const sizeLabel = variant?.label ?? line.parsed.sizePhrase ?? "";
-
-                  return (
-                    <li key={line.lineId} className="cart-item">
-                      <div className="cart-item-info">
-                        <div className="cart-item-name">{productName}</div>
-                        <div className="cart-item-meta">
-                          {sizeLabel ? `${sizeLabel} · ` : ""}
-                          {resolved.qty} × ₹
-                          {resolved.unitPrice.toLocaleString("en-IN")}
-                        </div>
+                return (
+                  <li key={line.lineId} className="cart-item">
+                    <div className="cart-item-info">
+                      <div className="cart-item-name">
+                        {productName}
+                        {sizeLabel ? ` (${sizeLabel})` : ""}
                       </div>
+                      <div className="cart-item-meta">Qty: {resolved.qty}</div>
+                    </div>
 
-                      <div className="cart-item-right">
-                        <span className="cart-item-total">
-                          ₹{resolved.lineTotal.toLocaleString("en-IN")}
-                        </span>
-                        {!isConfirmed && (
-                          <button
-                            type="button"
-                            className="btn btn-danger-outline cart-remove-btn"
-                            disabled={busy}
-                            onClick={() => void onRemove(line.lineId)}
-                            aria-label={`Remove ${productName}`}
-                          >
-                            Remove
-                          </button>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-
-          {attentionLines.length > 0 && (
-            <section
-              className="cart-section"
-              aria-label={`Needs attention (${attentionLines.length})`}
-            >
-              <h3 className="cart-section-title">
-                Needs attention ({attentionLines.length})
-              </h3>
-              <ul className="cart-attention-list">
-                {attentionLines.map((line) => {
-                  const meta = ATTENTION_STATUS_META[line.status];
-                  return (
-                    <li key={line.lineId}>
-                      <button
-                        type="button"
-                        className="cart-attention-btn"
-                        onClick={() => onSelectAttentionLine(line.lineId)}
-                      >
-                        <span className="cart-attention-text">
-                          {line.rawText}
-                        </span>
-                        <span className={`status-badge ${meta.className}`}>
-                          {meta.label}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
+                    <div className="cart-item-right">
+                      <span className="cart-item-total">
+                        ₹{resolved.lineTotal.toLocaleString("en-IN")}
+                      </span>
+                      {!isConfirmed && (
+                        <button
+                          type="button"
+                          className="btn btn-danger-outline cart-remove-btn"
+                          disabled={busy}
+                          onClick={() => void onRemove(line.lineId)}
+                          aria-label={`Remove ${productName}`}
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </div>
 

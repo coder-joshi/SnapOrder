@@ -133,16 +133,6 @@ export function App() {
     setError(null);
   };
 
-  const handleSelectAttentionLine = (lineId: string) => {
-    setCartOpen(false);
-    const target = document.querySelector(
-      `[data-line-id="${CSS.escape(lineId)}"]`,
-    );
-    if (target instanceof HTMLElement) {
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  };
-
   const cartCount = order ? getCartLines(order).length : 0;
 
   if (!order) {
@@ -248,7 +238,6 @@ export function App() {
         onClose={() => setCartOpen(false)}
         onRemove={handleRemove}
         onConfirm={handleConfirm}
-        onSelectAttentionLine={handleSelectAttentionLine}
       />
     </>
   );
