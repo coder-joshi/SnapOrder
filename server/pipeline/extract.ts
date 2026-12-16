@@ -80,7 +80,7 @@ export interface GeminiExtractionOptions {
 
 export class GeminiExtractionService implements ExtractionService {
   private readonly client: GeminiClientLike;
-  private readonly model: string;
+  readonly model: string;
 
   constructor(options: GeminiExtractionOptions = {}) {
     const model = options.model ?? process.env.VISION_MODEL ?? "gemini-3.8-flash";

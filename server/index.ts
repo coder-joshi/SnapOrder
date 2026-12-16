@@ -1,10 +1,15 @@
-import { createApp } from "./app.js";
-import { JsonCatalogRepository } from "./catalog/repository.js";
-import { GeminiExtractionService } from "./pipeline/extract.js";
+import { createApp } from "./app.ts";
+import { JsonCatalogRepository } from "./catalog/repository.ts";
+import { createExtractor } from "./pipeline/factory.ts";
 
 const port = Number(process.env.PORT ?? 3001);
 const catalogRepo = new JsonCatalogRepository();
-const extractor = new GeminiExtractionService();
+const { provider, model, service: extractor, checkReady } = createExtractor(
+  process.env,
+);
+
+await checkReady();
+console.log(`[extractor] active provider=${provider} model=${model}`);
 
 const app = createApp({ catalogRepo, extractor });
 
