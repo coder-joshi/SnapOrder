@@ -44,3 +44,10 @@
 | synthetic-block-caps | REQUIRE_REVIEW | GATE_PASSES, ALL_LINES_MATCHED, NO_NOT_ON_LIST, CONFIDENCE_ABOVE_THRESHOLD, MAX_QTY_PER_LINE, NO_DUPLICATE_PRODUCTS, ALL_VARIANTS_IN_STOCK | false |
 | synthetic-cursive | REQUIRE_REVIEW | GATE_PASSES, ALL_LINES_MATCHED, NO_NOT_ON_LIST, CONFIDENCE_ABOVE_THRESHOLD, MAX_QTY_PER_LINE, NO_DUPLICATE_PRODUCTS, ALL_VARIANTS_IN_STOCK | false |
 | synthetic-low-light | REQUIRE_REVIEW | GATE_PASSES, ALL_LINES_MATCHED, CONFIDENCE_ABOVE_THRESHOLD, MAX_QTY_PER_LINE, NO_DUPLICATE_PRODUCTS, ALL_VARIANTS_IN_STOCK | false |
+
+## Provider Comparison
+
+| Provider | Model | Extraction Acc | Match Acc | Status Acc | Silent-Wrong Rate | Over-Asking Rate | Avg Sec/Image |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| gemini | gemini-3.8-flash | 100.0% | 85.7% (6/7) | 92.9% (13/14) | 14.3% (1/7) | 0.0% (0/6) | n/a (pre-timing cache) |
+| ollama | [NEEDS FACT: Ollama not installed/running locally] | - | - | - | - | - | - |

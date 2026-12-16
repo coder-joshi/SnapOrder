@@ -15,10 +15,13 @@ import {
 } from "../server/pipeline/config.ts";
 import {
   ExtractionResultSchema,
-  GeminiExtractionService,
   type ExtractionService,
   type RawLine,
 } from "../server/pipeline/extract.ts";
+import {
+  createExtractor,
+  type ExtractorProvider,
+} from "../server/pipeline/factory.ts";
 import { buildAuditEntry, JsonlAuditLogger } from "../server/policy/audit.ts";
 import {
   createDefaultPolicyRules,
@@ -60,6 +63,62 @@ interface EvalCase {
   mimeType: string;
   groundTruth: GroundTruthLine[];
   rawLines: RawLine[];
+  durationMs: number | null;
+}
+
+interface ProviderTarget {
+  provider: ExtractorProvider;
+  model: string;
+}
+
+function parseProviderFlag(argv: string[]): ExtractorProvider {
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg.startsWith("--provider=")) {
+      const val = arg.slice("--provider=".length).trim().toLowerCase();
+      if (val === "gemini" || val === "ollama") return val;
+      throw new Error(`Unknown --provider "${val}". Expected "gemini" or "ollama".`);
+    }
+    if (arg === "--provider" && i + 1 < argv.length) {
+      const val = argv[i + 1].trim().toLowerCase();
+      if (val === "gemini" || val === "ollama") return val;
+      throw new Error(`Unknown --provider "${val}". Expected "gemini" or "ollama".`);
+    }
+  }
+  const envProvider = (process.env.EXTRACTOR_PROVIDER ?? "gemini")
+    .trim()
+    .toLowerCase();
+  if (envProvider === "gemini" || envProvider === "ollama") {
+    return envProvider;
+  }
+  throw new Error(
+    `Unknown EXTRACTOR_PROVIDER "${envProvider}". Expected "gemini" or "ollama".`,
+  );
+}
+
+function resolveProviderTarget(provider: ExtractorProvider): ProviderTarget {
+  if (provider === "gemini") {
+    return {
+      provider,
+      model: process.env.VISION_MODEL ?? "gemini-3.8-flash",
+    };
+  }
+  const model = process.env.OLLAMA_MODEL?.trim();
+  if (!model) {
+    throw new Error(
+      "OLLAMA_MODEL is required when running eval with --provider=ollama",
+    );
+  }
+  return { provider, model };
+}
+
+function cacheFilePath(
+  name: string,
+  provider: ExtractorProvider,
+  model: string,
+): string {
+  const safeModel = model.replace(/[^a-zA-Z0-9._-]+/g, "_");
+  return resolve(CACHE_DIR, `${name}__${provider}__${safeModel}.json`);
 }
 
 function pct(value: number): string {
@@ -70,7 +129,10 @@ function fmtConf(value: number | null): string {
   return value === null ? "n/a" : value.toFixed(3);
 }
 
-async function loadCases(refreshCache: boolean): Promise<EvalCase[]> {
+async function loadCases(
+  refreshCache: boolean,
+  target: ProviderTarget,
+): Promise<EvalCase[]> {
   mkdirSync(IMAGES_DIR, { recursive: true });
   mkdirSync(CACHE_DIR, { recursive: true });
 
@@ -102,29 +164,44 @@ async function loadCases(refreshCache: boolean): Promise<EvalCase[]> {
       JSON.parse(readFileSync(gtPath, "utf-8")),
     );
 
-    const cachePath = resolve(CACHE_DIR, `${name}.json`);
+    const cachePath = cacheFilePath(name, target.provider, target.model);
     let rawLines: RawLine[];
+    let durationMs: number | null = null;
 
     if (!refreshCache && existsSync(cachePath)) {
-      const cached = ExtractionResultSchema.parse(
-        JSON.parse(readFileSync(cachePath, "utf-8")),
-      );
+      const parsedCache = JSON.parse(readFileSync(cachePath, "utf-8")) as {
+        durationMs?: unknown;
+      };
+      const cached = ExtractionResultSchema.parse(parsedCache);
       rawLines = cached.rawLines;
+      durationMs =
+        typeof parsedCache.durationMs === "number"
+          ? parsedCache.durationMs
+          : null;
     } else {
       if (!extractor) {
-        extractor = new GeminiExtractionService();
+        const handle = createExtractor({
+          ...process.env,
+          EXTRACTOR_PROVIDER: target.provider,
+        });
+        await handle.checkReady();
+        extractor = handle.service;
       }
       const imageBuffer = readFileSync(resolve(IMAGES_DIR, file));
+      const startedAt = performance.now();
       const extracted = await extractor.extract(
         imageBuffer,
         mimeTypeForExt(ext),
       );
+      durationMs = Math.round(performance.now() - startedAt);
       rawLines = extracted.rawLines;
       writeFileSync(
         cachePath,
         JSON.stringify(
           {
-            model: process.env.VISION_MODEL ?? "gemini-3.8-flash",
+            provider: target.provider,
+            model: target.model,
+            durationMs,
             extractedAt: new Date().toISOString(),
             rawLines,
           },
@@ -140,6 +217,7 @@ async function loadCases(refreshCache: boolean): Promise<EvalCase[]> {
       mimeType: mimeTypeForExt(ext),
       groundTruth,
       rawLines,
+      durationMs,
     });
   }
 
@@ -237,13 +315,28 @@ function evaluateCases(
   };
 }
 
+function avgSecondsPerImage(cases: EvalCase[]): string {
+  const durations = cases
+    .map((c) => c.durationMs)
+    .filter((d): d is number => d !== null);
+  if (durations.length === 0) return "n/a";
+  const avgMs = durations.reduce((sum, d) => sum + d, 0) / durations.length;
+  return `${(avgMs / 1000).toFixed(2)}s`;
+}
+
 function formatReportMarkdown(
   summary: EvalSummary,
   policySummary: PolicyEvalSummary,
   config: PipelineConfig,
+  target: ProviderTarget,
+  cases: EvalCase[],
 ): string {
   const lines: string[] = [];
   lines.push("# SnapOrder Evaluation Report");
+  lines.push("");
+  lines.push(
+    `**Provider:** \`${target.provider}\` (\`${target.model}\`) | **Avg time / image:** ${avgSecondsPerImage(cases)}`,
+  );
   lines.push("");
   lines.push(
     `**Summary:** ${summary.matchedCorrectCount} of ${summary.totalExpectedLines} lines matched correctly (${summary.matchedCount} auto-MATCHED, ${summary.silentWrongCount} silent-wrong).`,
@@ -353,6 +446,21 @@ function formatReportMarkdown(
     );
   }
   lines.push("");
+  lines.push("## Provider Comparison");
+  lines.push("");
+  lines.push(
+    "| Provider | Model | Extraction Acc | Match Acc | Status Acc | Silent-Wrong Rate | Over-Asking Rate | Avg Sec/Image |",
+  );
+  lines.push("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |");
+  lines.push(
+    `| ${target.provider} | ${target.model} | ${pct(summary.extractionAccuracy)} | ${pct(summary.matchAccuracy)} | ${pct(summary.statusAccuracy)} | ${pct(summary.silentWrongRate)} | ${pct(summary.overAskingRate)} | ${avgSecondsPerImage(cases)} |`,
+  );
+  if (target.provider !== "ollama") {
+    lines.push(
+      "| ollama | (run `npm run eval -- --provider=ollama` with `OLLAMA_MODEL` set) | - | - | - | - | - | - |",
+    );
+  }
+  lines.push("");
   return lines.join("\n");
 }
 
@@ -386,11 +494,14 @@ function runSweep(cases: EvalCase[]): void {
 }
 
 async function main(): Promise<void> {
-  const args = new Set(process.argv.slice(2));
+  const argv = process.argv.slice(2);
+  const args = new Set(argv);
   const refreshCache = args.has("--no-cache") || args.has("--refresh");
   const sweep = args.has("--sweep");
+  const provider = parseProviderFlag(argv);
+  const target = resolveProviderTarget(provider);
 
-  const cases = await loadCases(refreshCache);
+  const cases = await loadCases(refreshCache, target);
   if (cases.length === 0) {
     console.error("[eval] No image + ground-truth pairs found in eval/.");
     process.exitCode = 1;
@@ -412,6 +523,8 @@ async function main(): Promise<void> {
     summary,
     policySummary,
     DEFAULT_PIPELINE_CONFIG,
+    target,
+    cases,
   );
   writeFileSync(REPORT_PATH, report, "utf-8");
 
