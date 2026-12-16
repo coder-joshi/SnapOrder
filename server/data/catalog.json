@@ -1,0 +1,589 @@
+[
+  {
+    "id": "parle-g",
+    "name": "Parle-G Gold Biscuits",
+    "aliases": ["parle g", "parleG", "PG biscuit", "parle glucose"],
+    "category": "Biscuits & Snacks",
+    "variants": [
+      { "id": "parle-g-100g", "label": "100g", "unit": "pack", "price": 10 },
+      { "id": "parle-g-250g", "label": "250g", "unit": "pack", "price": 25 },
+      { "id": "parle-g-800g", "label": "800g", "unit": "pack", "price": 85 }
+    ]
+  },
+  {
+    "id": "britannia-good-day",
+    "name": "Britannia Good Day Cashew",
+    "aliases": ["good day", "goodday", "gd biscuit", "cashew biscuit"],
+    "category": "Biscuits & Snacks",
+    "variants": [
+      { "id": "good-day-100g", "label": "100g", "unit": "pack", "price": 20 },
+      { "id": "good-day-250g", "label": "250g", "unit": "pack", "price": 45 },
+      { "id": "good-day-600g", "label": "600g", "unit": "pack", "price": 110 }
+    ]
+  },
+  {
+    "id": "britannia-marie-gold",
+    "name": "Britannia Marie Gold",
+    "aliases": ["marie", "marie gold", "marie biscuit"],
+    "category": "Biscuits & Snacks",
+    "variants": [
+      { "id": "marie-gold-120g", "label": "120g", "unit": "pack", "price": 20 },
+      { "id": "marie-gold-250g", "label": "250g", "unit": "pack", "price": 40 }
+    ]
+  },
+  {
+    "id": "oreo-vanilla",
+    "name": "Cadbury Oreo Vanilla",
+    "aliases": ["oreo", "oreo biscuit", "oreo cream"],
+    "category": "Biscuits & Snacks",
+    "variants": [
+      { "id": "oreo-50g", "label": "50g", "unit": "pack", "price": 10 },
+      { "id": "oreo-120g", "label": "120g", "unit": "pack", "price": 30 },
+      { "id": "oreo-300g", "label": "300g", "unit": "pack", "price": 75 }
+    ]
+  },
+  {
+    "id": "haldiram-aloo-bhujia",
+    "name": "Haldiram's Aloo Bhujia",
+    "aliases": ["aloo bhujia", "bhujia", "haldiram bhujia", "namkeen"],
+    "category": "Biscuits & Snacks",
+    "variants": [
+      { "id": "aloo-bhujia-150g", "label": "150g", "unit": "pack", "price": 40 },
+      { "id": "aloo-bhujia-400g", "label": "400g", "unit": "pack", "price": 95 },
+      { "id": "aloo-bhujia-1kg", "label": "1kg", "unit": "pack", "price": 225 }
+    ]
+  },
+  {
+    "id": "lays-classic-salted",
+    "name": "Lay's Classic Salted Chips",
+    "aliases": ["lays", "lays yellow", "salted chips", "potato chips"],
+    "category": "Biscuits & Snacks",
+    "variants": [
+      { "id": "lays-28g", "label": "28g", "unit": "pack", "price": 10 },
+      { "id": "lays-50g", "label": "50g", "unit": "pack", "price": 20 },
+      { "id": "lays-90g", "label": "90g", "unit": "pack", "price": 50 }
+    ]
+  },
+  {
+    "id": "kurkure-masala-munch",
+    "name": "Kurkure Masala Munch",
+    "aliases": ["kurkure", "kurkure orange", "masala kurkure"],
+    "category": "Biscuits & Snacks",
+    "variants": [
+      { "id": "kurkure-45g", "label": "45g", "unit": "pack", "price": 10 },
+      { "id": "kurkure-85g", "label": "85g", "unit": "pack", "price": 20 }
+    ]
+  },
+  {
+    "id": "maggi-masala-noodles",
+    "name": "Maggi 2-Minute Masala Noodles",
+    "aliases": ["maggi", "maggie", "maggi noodles", "2 min noodles"],
+    "category": "Noodles & Instant Food",
+    "variants": [
+      { "id": "maggi-70g", "label": "70g", "unit": "pack", "price": 14 },
+      { "id": "maggi-280g", "label": "280g (4 Pack)", "unit": "pack", "price": 56 },
+      { "id": "maggi-560g", "label": "560g (8 Pack)", "unit": "pack", "price": 110 }
+    ]
+  },
+  {
+    "id": "yippee-magic-masala",
+    "name": "Sunfeast YiPPee! Magic Masala",
+    "aliases": ["yippee", "yippee noodles", "sunfeast noodles"],
+    "category": "Noodles & Instant Food",
+    "variants": [
+      { "id": "yippee-60g", "label": "60g", "unit": "pack", "price": 14 },
+      { "id": "yippee-240g", "label": "240g (4 Pack)", "unit": "pack", "price": 55 }
+    ]
+  },
+  {
+    "id": "knorr-tomato-soup",
+    "name": "Knorr Classic Thick Tomato Soup",
+    "aliases": ["knorr soup", "tomato soup", "knorr tomato"],
+    "category": "Noodles & Instant Food",
+    "variants": [
+      { "id": "knorr-tomato-15g", "label": "15g", "unit": "sachet", "price": 10 },
+      { "id": "knorr-tomato-53g", "label": "53g", "unit": "pack", "price": 65 }
+    ]
+  },
+  {
+    "id": "tata-salt",
+    "name": "Tata Salt Iodized",
+    "aliases": ["tata namak", "namak", "salt", "iodized salt"],
+    "category": "Staples & Grains",
+    "variants": [
+      { "id": "tata-salt-500g", "label": "500g", "unit": "pack", "price": 15 },
+      { "id": "tata-salt-1kg", "label": "1kg", "unit": "pack", "price": 28 },
+      { "id": "tata-salt-2kg", "label": "2kg", "unit": "pack", "price": 54 }
+    ]
+  },
+  {
+    "id": "aashirvaad-atta",
+    "name": "Aashirvaad Whole Wheat Atta",
+    "aliases": ["atta", "ashirvad atta", "gehu atta", "wheat flour"],
+    "category": "Staples & Grains",
+    "variants": [
+      { "id": "aashirvaad-atta-1kg", "label": "1kg", "unit": "pack", "price": 62 },
+      { "id": "aashirvaad-atta-5kg", "label": "5kg", "unit": "bag", "price": 265 },
+      { "id": "aashirvaad-atta-10kg", "label": "10kg", "unit": "bag", "price": 495 }
+    ]
+  },
+  {
+    "id": "india-gate-basmati-rice",
+    "name": "India Gate Basmati Rice Classic",
+    "aliases": ["basmati rice", "india gate rice", "chawal", "basmati"],
+    "category": "Staples & Grains",
+    "variants": [
+      { "id": "india-gate-1kg", "label": "1kg", "unit": "pack", "price": 145 },
+      { "id": "india-gate-5kg", "label": "5kg", "unit": "bag", "price": 690 }
+    ]
+  },
+  {
+    "id": "tata-sampann-toor-dal",
+    "name": "Tata Sampann Unpolished Toor Dal",
+    "aliases": ["toor dal", "arhar dal", "tuvar dal", "dal"],
+    "category": "Staples & Grains",
+    "variants": [
+      { "id": "toor-dal-500g", "label": "500g", "unit": "pack", "price": 98 },
+      { "id": "toor-dal-1kg", "label": "1kg", "unit": "pack", "price": 188 }
+    ]
+  },
+  {
+    "id": "tata-sampann-moong-dal",
+    "name": "Tata Sampann Yellow Moong Dal",
+    "aliases": ["moong dal", "mung dal", "yellow dal"],
+    "category": "Staples & Grains",
+    "variants": [
+      { "id": "moong-dal-500g", "label": "500g", "unit": "pack", "price": 85 },
+      { "id": "moong-dal-1kg", "label": "1kg", "unit": "pack", "price": 165 }
+    ]
+  },
+  {
+    "id": "tata-sampann-chana-dal",
+    "name": "Tata Sampann Chana Dal",
+    "aliases": ["chana dal", "bengal gram"],
+    "category": "Staples & Grains",
+    "variants": [
+      { "id": "chana-dal-500g", "label": "500g", "unit": "pack", "price": 62 },
+      { "id": "chana-dal-1kg", "label": "1kg", "unit": "pack", "price": 120 }
+    ]
+  },
+  {
+    "id": "madhur-sugar",
+    "name": "Madhur Pure & Hygienic Sugar",
+    "aliases": ["sugar", "chini", "shakkar", "madhur chini"],
+    "category": "Staples & Grains",
+    "variants": [
+      { "id": "madhur-sugar-1kg", "label": "1kg", "unit": "pack", "price": 54 },
+      { "id": "madhur-sugar-5kg", "label": "5kg", "unit": "bag", "price": 260 }
+    ]
+  },
+  {
+    "id": "rajdhani-besan",
+    "name": "Rajdhani Besan (Gram Flour)",
+    "aliases": ["besan", "gram flour", "chana atta"],
+    "category": "Staples & Grains",
+    "variants": [
+      { "id": "rajdhani-besan-500g", "label": "500g", "unit": "pack", "price": 58 },
+      { "id": "rajdhani-besan-1kg", "label": "1kg", "unit": "pack", "price": 112 }
+    ]
+  },
+  {
+    "id": "rajdhani-poha",
+    "name": "Rajdhani Thick Poha",
+    "aliases": ["poha", "aval", "flattened rice", "chivda"],
+    "category": "Staples & Grains",
+    "variants": [
+      { "id": "rajdhani-poha-500g", "label": "500g", "unit": "pack", "price": 42 },
+      { "id": "rajdhani-poha-1kg", "label": "1kg", "unit": "pack", "price": 80 }
+    ]
+  },
+  {
+    "id": "rajdhani-suji",
+    "name": "Rajdhani Suji / Rava",
+    "aliases": ["suji", "sooji", "rava", "semolina"],
+    "category": "Staples & Grains",
+    "variants": [
+      { "id": "rajdhani-suji-500g", "label": "500g", "unit": "pack", "price": 38 },
+      { "id": "rajdhani-suji-1kg", "label": "1kg", "unit": "pack", "price": 72 }
+    ]
+  },
+  {
+    "id": "fortune-sunflower-oil",
+    "name": "Fortune Sunlite Refined Sunflower Oil",
+    "aliases": ["fortune oil", "sunflower oil", "cooking oil", "tel"],
+    "category": "Oils & Ghee",
+    "variants": [
+      { "id": "fortune-oil-500ml", "label": "500ml", "unit": "pouch", "price": 75 },
+      { "id": "fortune-oil-1l", "label": "1L", "unit": "pouch", "price": 145 },
+      { "id": "fortune-oil-5l", "label": "5L", "unit": "jar", "price": 715 }
+    ]
+  },
+  {
+    "id": "fortune-mustard-oil",
+    "name": "Fortune Kachi Ghani Mustard Oil",
+    "aliases": ["mustard oil", "sarson ka tel", "kachi ghani", "sarso tel"],
+    "category": "Oils & Ghee",
+    "variants": [
+      { "id": "mustard-oil-500ml", "label": "500ml", "unit": "bottle", "price": 88 },
+      { "id": "mustard-oil-1l", "label": "1L", "unit": "bottle", "price": 168 },
+      { "id": "mustard-oil-2l", "label": "2L", "unit": "jar", "price": 330 }
+    ]
+  },
+  {
+    "id": "amul-pure-ghee",
+    "name": "Amul Pure Cow Ghee",
+    "aliases": ["amul ghee", "desi ghee", "cow ghee", "ghee"],
+    "category": "Oils & Ghee",
+    "variants": [
+      { "id": "amul-ghee-200ml", "label": "200ml", "unit": "pack", "price": 135 },
+      { "id": "amul-ghee-500ml", "label": "500ml", "unit": "pack", "price": 325 },
+      { "id": "amul-ghee-1l", "label": "1L", "unit": "tin", "price": 635 }
+    ]
+  },
+  {
+    "id": "amul-butter",
+    "name": "Amul Pasteurised Butter",
+    "aliases": ["amul butter", "butter", "makkhan"],
+    "category": "Dairy & Eggs",
+    "variants": [
+      { "id": "amul-butter-100g", "label": "100g", "unit": "pack", "price": 60 },
+      { "id": "amul-butter-500g", "label": "500g", "unit": "pack", "price": 285 }
+    ]
+  },
+  {
+    "id": "amul-taaza-milk",
+    "name": "Amul Taaza Toned Milk",
+    "aliases": ["amul milk", "taaza milk", "doodh", "toned milk"],
+    "category": "Dairy & Eggs",
+    "variants": [
+      { "id": "amul-taaza-500ml", "label": "500ml", "unit": "pack", "price": 28 },
+      { "id": "amul-taaza-1l", "label": "1L", "unit": "tetra pack", "price": 74 }
+    ]
+  },
+  {
+    "id": "amul-gold-milk",
+    "name": "Amul Gold Full Cream Milk",
+    "aliases": ["amul gold", "full cream milk", "gold milk"],
+    "category": "Dairy & Eggs",
+    "variants": [
+      { "id": "amul-gold-500ml", "label": "500ml", "unit": "pack", "price": 34 },
+      { "id": "amul-gold-1l", "label": "1L", "unit": "tetra pack", "price": 80 }
+    ]
+  },
+  {
+    "id": "amul-cheese-slices",
+    "name": "Amul Processed Cheese Slices",
+    "aliases": ["cheese slice", "amul cheese", "cheese"],
+    "category": "Dairy & Eggs",
+    "variants": [
+      { "id": "amul-cheese-100g", "label": "100g (5 Slices)", "unit": "pack", "price": 85 },
+      { "id": "amul-cheese-200g", "label": "200g (10 Slices)", "unit": "pack", "price": 145 }
+    ]
+  },
+  {
+    "id": "amul-masti-dahi",
+    "name": "Amul Masti Dahi (Curd)",
+    "aliases": ["dahi", "curd", "amul dahi", "yogurt"],
+    "category": "Dairy & Eggs",
+    "variants": [
+      { "id": "amul-dahi-200g", "label": "200g", "unit": "cup", "price": 25 },
+      { "id": "amul-dahi-400g", "label": "400g", "unit": "cup", "price": 45 },
+      { "id": "amul-dahi-1kg", "label": "1kg", "unit": "tub", "price": 98 }
+    ]
+  },
+  {
+    "id": "amul-fresh-paneer",
+    "name": "Amul Malai Fresh Paneer",
+    "aliases": ["paneer", "amul paneer", "cottage cheese"],
+    "category": "Dairy & Eggs",
+    "variants": [
+      { "id": "amul-paneer-200g", "label": "200g", "unit": "pack", "price": 90 },
+      { "id": "amul-paneer-500g", "label": "500g", "unit": "pack", "price": 215 }
+    ]
+  },
+  {
+    "id": "farm-fresh-eggs",
+    "name": "Farm Fresh White Eggs",
+    "aliases": ["eggs", "anda", "ande", "white eggs"],
+    "category": "Dairy & Eggs",
+    "variants": [
+      { "id": "eggs-6pcs", "label": "Pack of 6", "unit": "tray", "price": 48 },
+      { "id": "eggs-12pcs", "label": "Box of 12", "unit": "tray", "price": 92 },
+      { "id": "eggs-30pcs", "label": "Tray of 30", "unit": "tray", "price": 220 }
+    ]
+  },
+  {
+    "id": "britannia-brown-bread",
+    "name": "Britannia 100% Whole Wheat Bread",
+    "aliases": ["brown bread", "wheat bread", "bread", "britannia bread"],
+    "category": "Bakery",
+    "variants": [
+      { "id": "brown-bread-400g", "label": "400g", "unit": "loaf", "price": 55 },
+      { "id": "brown-bread-450g", "label": "450g", "unit": "loaf", "price": 60 }
+    ]
+  },
+  {
+    "id": "tata-tea-gold",
+    "name": "Tata Tea Gold",
+    "aliases": ["tata tea", "chai patti", "tea", "chai"],
+    "category": "Beverages",
+    "variants": [
+      { "id": "tata-tea-250g", "label": "250g", "unit": "pack", "price": 155 },
+      { "id": "tata-tea-500g", "label": "500g", "unit": "pack", "price": 295 },
+      { "id": "tata-tea-1kg", "label": "1kg", "unit": "pack", "price": 575 }
+    ]
+  },
+  {
+    "id": "red-label-tea",
+    "name": "Brooke Bond Red Label Tea",
+    "aliases": ["red label", "red label chai", "brooke bond"],
+    "category": "Beverages",
+    "variants": [
+      { "id": "red-label-250g", "label": "250g", "unit": "pack", "price": 140 },
+      { "id": "red-label-500g", "label": "500g", "unit": "pack", "price": 270 }
+    ]
+  },
+  {
+    "id": "nescafe-classic",
+    "name": "Nescafe Classic Instant Coffee",
+    "aliases": ["nescafe", "coffee", "instant coffee"],
+    "category": "Beverages",
+    "variants": [
+      { "id": "nescafe-25g", "label": "25g", "unit": "pouch", "price": 75 },
+      { "id": "nescafe-45g", "label": "45g", "unit": "jar", "price": 165 },
+      { "id": "nescafe-90g", "label": "90g", "unit": "jar", "price": 320 }
+    ]
+  },
+  {
+    "id": "bournvita",
+    "name": "Cadbury Bournvita Health Drink",
+    "aliases": ["bournvita", "bornvita", "chocolate milk powder"],
+    "category": "Beverages",
+    "variants": [
+      { "id": "bournvita-200g", "label": "200g", "unit": "pack", "price": 110 },
+      { "id": "bournvita-500g", "label": "500g", "unit": "jar", "price": 245 },
+      { "id": "bournvita-1kg", "label": "1kg", "unit": "pack", "price": 450 }
+    ]
+  },
+  {
+    "id": "coca-cola",
+    "name": "Coca-Cola Soft Drink",
+    "aliases": ["coke", "coca cola", "cola", "cold drink"],
+    "category": "Beverages",
+    "variants": [
+      { "id": "coke-300ml", "label": "300ml", "unit": "can", "price": 40 },
+      { "id": "coke-750ml", "label": "750ml", "unit": "bottle", "price": 45 },
+      { "id": "coke-2l", "label": "2.25L", "unit": "bottle", "price": 95 }
+    ]
+  },
+  {
+    "id": "real-mango-juice",
+    "name": "Real Fruit Power Mango Juice",
+    "aliases": ["real juice", "mango juice", "real mango"],
+    "category": "Beverages",
+    "variants": [
+      { "id": "real-mango-200ml", "label": "200ml", "unit": "tetra pack", "price": 20 },
+      { "id": "real-mango-1l", "label": "1L", "unit": "tetra pack", "price": 115 }
+    ]
+  },
+  {
+    "id": "mdh-garam-masala",
+    "name": "MDH Garam Masala",
+    "aliases": ["garam masala", "mdh masala", "spices"],
+    "category": "Spices & Condiments",
+    "variants": [
+      { "id": "mdh-garam-50g", "label": "50g", "unit": "box", "price": 48 },
+      { "id": "mdh-garam-100g", "label": "100g", "unit": "box", "price": 92 }
+    ]
+  },
+  {
+    "id": "everest-haldi-powder",
+    "name": "Everest Turmeric (Haldi) Powder",
+    "aliases": ["haldi", "turmeric", "haldi powder", "everest haldi"],
+    "category": "Spices & Condiments",
+    "variants": [
+      { "id": "everest-haldi-100g", "label": "100g", "unit": "pack", "price": 38 },
+      { "id": "everest-haldi-200g", "label": "200g", "unit": "pack", "price": 72 },
+      { "id": "everest-haldi-500g", "label": "500g", "unit": "pack", "price": 175 }
+    ]
+  },
+  {
+    "id": "everest-mirch-powder",
+    "name": "Everest Tikhalal Chilli Powder",
+    "aliases": ["lal mirch", "mirch powder", "chilli powder", "red chilli"],
+    "category": "Spices & Condiments",
+    "variants": [
+      { "id": "everest-mirch-100g", "label": "100g", "unit": "pack", "price": 52 },
+      { "id": "everest-mirch-200g", "label": "200g", "unit": "pack", "price": 98 }
+    ]
+  },
+  {
+    "id": "catch-jeera-whole",
+    "name": "Catch Cumin Seeds (Jeera)",
+    "aliases": ["jeera", "cumin", "jira", "cumin seeds"],
+    "category": "Spices & Condiments",
+    "variants": [
+      { "id": "catch-jeera-100g", "label": "100g", "unit": "pack", "price": 68 },
+      { "id": "catch-jeera-200g", "label": "200g", "unit": "pack", "price": 130 }
+    ]
+  },
+  {
+    "id": "kissan-tomato-ketchup",
+    "name": "Kissan Fresh Tomato Ketchup",
+    "aliases": ["ketchup", "tomato sauce", "kissan sauce", "sauce"],
+    "category": "Spices & Condiments",
+    "variants": [
+      { "id": "kissan-ketchup-200g", "label": "200g", "unit": "pouch", "price": 45 },
+      { "id": "kissan-ketchup-500g", "label": "500g", "unit": "bottle", "price": 99 },
+      { "id": "kissan-ketchup-950g", "label": "950g", "unit": "pouch", "price": 135 }
+    ]
+  },
+  {
+    "id": "mother-dairy-mango-pickle",
+    "name": "Mother's Recipe Mango Pickle",
+    "aliases": ["achar", "mango pickle", "aam ka achar", "pickle"],
+    "category": "Spices & Condiments",
+    "variants": [
+      { "id": "mango-pickle-200g", "label": "200g", "unit": "pouch", "price": 55 },
+      { "id": "mango-pickle-500g", "label": "500g", "unit": "jar", "price": 135 }
+    ]
+  },
+  {
+    "id": "surf-excel-easy-wash",
+    "name": "Surf Excel Easy Wash Detergent",
+    "aliases": ["surf excel", "surf", "detergent", "washing powder"],
+    "category": "Household & Cleaning",
+    "variants": [
+      { "id": "surf-excel-500g", "label": "500g", "unit": "pack", "price": 70 },
+      { "id": "surf-excel-1kg", "label": "1kg", "unit": "pack", "price": 135 },
+      { "id": "surf-excel-3kg", "label": "3kg", "unit": "pack", "price": 395 }
+    ]
+  },
+  {
+    "id": "tide-plus-detergent",
+    "name": "Tide Plus Extra Power Jasmine & Rose",
+    "aliases": ["tide", "tide powder", "tide detergent"],
+    "category": "Household & Cleaning",
+    "variants": [
+      { "id": "tide-500g", "label": "500g", "unit": "pack", "price": 62 },
+      { "id": "tide-1kg", "label": "1kg", "unit": "pack", "price": 120 },
+      { "id": "tide-4kg", "label": "4kg", "unit": "pack", "price": 440 }
+    ]
+  },
+  {
+    "id": "vim-dishwash-gel",
+    "name": "Vim Dishwash Gel Lemon",
+    "aliases": ["vim", "vim gel", "vim liquid", "dishwash"],
+    "category": "Household & Cleaning",
+    "variants": [
+      { "id": "vim-gel-250ml", "label": "250ml", "unit": "bottle", "price": 58 },
+      { "id": "vim-gel-500ml", "label": "500ml", "unit": "bottle", "price": 108 },
+      { "id": "vim-gel-750ml", "label": "750ml", "unit": "bottle", "price": 155 }
+    ]
+  },
+  {
+    "id": "vim-dishwash-bar",
+    "name": "Vim Dishwash Bar",
+    "aliases": ["vim bar", "vim soap", "bartan sabun"],
+    "category": "Household & Cleaning",
+    "variants": [
+      { "id": "vim-bar-200g", "label": "200g", "unit": "bar", "price": 20 },
+      { "id": "vim-bar-600g", "label": "600g (3 Pack)", "unit": "pack", "price": 58 }
+    ]
+  },
+  {
+    "id": "harpic-toilet-cleaner",
+    "name": "Harpic Power Plus Toilet Cleaner",
+    "aliases": ["harpic", "toilet cleaner", "harpic blue"],
+    "category": "Household & Cleaning",
+    "variants": [
+      { "id": "harpic-500ml", "label": "500ml", "unit": "bottle", "price": 98 },
+      { "id": "harpic-1l", "label": "1L", "unit": "bottle", "price": 185 }
+    ]
+  },
+  {
+    "id": "lizol-floor-cleaner",
+    "name": "Lizol Disinfectant Surface Cleaner",
+    "aliases": ["lizol", "floor cleaner", "pocha liquid"],
+    "category": "Household & Cleaning",
+    "variants": [
+      { "id": "lizol-500ml", "label": "500ml", "unit": "bottle", "price": 105 },
+      { "id": "lizol-1l", "label": "1L", "unit": "bottle", "price": 198 },
+      { "id": "lizol-2l", "label": "2L", "unit": "bottle", "price": 375 }
+    ]
+  },
+  {
+    "id": "colin-glass-cleaner",
+    "name": "Colin Glass & Surface Cleaner",
+    "aliases": ["colin", "glass cleaner", "spray cleaner"],
+    "category": "Household & Cleaning",
+    "variants": [
+      { "id": "colin-250ml", "label": "250ml", "unit": "spray", "price": 55 },
+      { "id": "colin-500ml", "label": "500ml", "unit": "spray", "price": 98 }
+    ]
+  },
+  {
+    "id": "dettol-antiseptic-liquid",
+    "name": "Dettol Antiseptic Disinfectant Liquid",
+    "aliases": ["dettol", "dettol liquid", "antiseptic"],
+    "category": "Personal Care",
+    "variants": [
+      { "id": "dettol-125ml", "label": "125ml", "unit": "bottle", "price": 68 },
+      { "id": "dettol-250ml", "label": "250ml", "unit": "bottle", "price": 125 },
+      { "id": "dettol-550ml", "label": "550ml", "unit": "bottle", "price": 235 }
+    ]
+  },
+  {
+    "id": "dettol-original-soap",
+    "name": "Dettol Original Bathing Soap",
+    "aliases": ["dettol soap", "dettol sabun", "bathing soap"],
+    "category": "Personal Care",
+    "variants": [
+      { "id": "dettol-soap-75g", "label": "75g", "unit": "bar", "price": 32 },
+      { "id": "dettol-soap-4x125g", "label": "4 x 125g", "unit": "pack", "price": 175 }
+    ]
+  },
+  {
+    "id": "dove-cream-beauty-bar",
+    "name": "Dove Cream Beauty Bathing Bar",
+    "aliases": ["dove", "dove soap", "dove sabun"],
+    "category": "Personal Care",
+    "variants": [
+      { "id": "dove-soap-100g", "label": "100g", "unit": "bar", "price": 62 },
+      { "id": "dove-soap-3x100g", "label": "3 x 100g", "unit": "pack", "price": 175 }
+    ]
+  },
+  {
+    "id": "colgate-strong-teeth",
+    "name": "Colgate Strong Teeth Toothpaste",
+    "aliases": ["colgate", "toothpaste", "manjan", "colgate paste"],
+    "category": "Personal Care",
+    "variants": [
+      { "id": "colgate-100g", "label": "100g", "unit": "tube", "price": 62 },
+      { "id": "colgate-200g", "label": "200g", "unit": "tube", "price": 118 },
+      { "id": "colgate-500g", "label": "500g", "unit": "tube", "price": 265 }
+    ]
+  },
+  {
+    "id": "head-and-shoulders-shampoo",
+    "name": "Head & Shoulders Cool Menthol Shampoo",
+    "aliases": ["head and shoulders", "h&s shampoo", "shampoo"],
+    "category": "Personal Care",
+    "variants": [
+      { "id": "hs-shampoo-180ml", "label": "180ml", "unit": "bottle", "price": 175 },
+      { "id": "hs-shampoo-340ml", "label": "340ml", "unit": "bottle", "price": 310 },
+      { "id": "hs-shampoo-650ml", "label": "650ml", "unit": "bottle", "price": 540 }
+    ]
+  },
+  {
+    "id": "parachute-coconut-oil",
+    "name": "Parachute 100% Pure Coconut Oil",
+    "aliases": ["parachute", "coconut oil", "nariyal tel", "hair oil"],
+    "category": "Personal Care",
+    "variants": [
+      { "id": "parachute-100ml", "label": "100ml", "unit": "bottle", "price": 45 },
+      { "id": "parachute-300ml", "label": "300ml", "unit": "bottle", "price": 125 },
+      { "id": "parachute-600ml", "label": "600ml", "unit": "bottle", "price": 235 }
+    ]
+  }
+]
