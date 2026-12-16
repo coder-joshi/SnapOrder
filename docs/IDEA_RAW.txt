@@ -1,0 +1,120 @@
+# IDEA_RAW: Order from a Photo
+
+> Raw idea dump. Source: assignment PDF (`Order_from_a_Photo.pdf`) + my design decisions. Not a polished spec.
+
+## 1. The problem
+
+Small shop owners write orders on paper, in a hurry. Example:
+
+```
+Parle G 2 box
+Surf 1kg 6
+```
+
+A salesperson reads each line, works out what it means, and types it in again. Slow and error-prone.
+
+## 2. The idea
+
+Take a **photo of a handwritten order** and turn it into a **proper order** (products, sizes, quantities, prices, total). Short names, typos, and missing details must be handled sensibly. The app **must not guess**; it asks when unsure.
+
+## 3. Original requirements (from the assignment)
+
+- Accept a photo of an order; work well on a phone.
+- Match each written line to the right product on the list and read its quantity.
+- Show each written line next to the chosen product, with quantity, price, and order total.
+- Ask the user when not sure (e.g. size missing). Must not guess.
+- Say clearly when a product is not on the list.
+- Let the user change any line; confirm the order only when every line is clear.
+- Include a short summary of how many lines were matched correctly.
+- Data: catalog of **>= 50 products** with sizes and prices, and **>= 8 handwritten order images** in different handwriting styles.
+- Submission: via Google Form (https://forms.gle/hTRPXqv9awB1wJov9)
+
+## 4. My own additions / goals
+
+- Technical interview project, so the architecture should be **clean, scalable, not over-engineered**.
+- Design it so a **later phase can skip human review** (zero-intervention automation) when confidence is high and business rules pass.
+- Use **vision/OCR** for the photo (not pdfplumber, which is for digital PDFs) plus **deterministic catalog validation and confidence scoring**.
+
+## 5. Core design decisions
+
+1. **Vision model only transcribes.** It never picks products and never sees the catalog.
+2. **Matching, validation, and status are deterministic code**, so they are testable and explainable.
+3. **Every line gets a status + confidence + reason codes.**
+   - Status: `MATCHED | NEEDS_CLARIFICATION | NOT_ON_LIST | EDITED`
+   - Confidence: `extraction`, `match`, `overall` (0 to 1)
+4. **One pure gate function** `canConfirm(order)` decides if an order can be confirmed. Review UI and Phase 2 automation both use it, so they can't drift apart.
+5. **Server re-checks the gate on confirm** (return 409 if not ok). Never trust the client.
+6. Catalog sits behind a repository interface (JSON now, DB later).
+
+## 6. Pipeline (rough flow)
+
+```
+photo -> extract (vision LLM, transcription only)
+      -> parse (regex/rules: product phrase, size, qty, unit)
+      -> match (fuzzy over name + aliases, top 3 candidates)
+      -> resolve (thresholds -> status + reasons + confidence)
+      -> build order (totals, summary)
+      -> review UI -> gate -> CONFIRMED
+```
+
+Phase 2: `build order -> policy.decide -> AUTO_CONFIRM or REQUIRE_REVIEW`
+
+## 7. Resolve rules (no silent guessing)
+
+- Top score too low -> `NOT_ON_LIST`
+- Top two candidates too close -> `NEEDS_CLARIFICATION` (ambiguous)
+- Product has multiple sizes and none given -> `NEEDS_CLARIFICATION` (missing size)
+- Size given but not offered -> `NEEDS_CLARIFICATION`
+- Quantity missing -> `NEEDS_CLARIFICATION` (never default to 1)
+- Low legibility -> `NEEDS_CLARIFICATION`
+- Otherwise -> `MATCHED`
+- Totals only count resolved lines.
+
+## 8. Planned stack (default, changeable)
+
+- Client: React + Vite (mobile-first, 360px)
+- Server: Node + Express + TypeScript
+- Zod (schemas), Fuse.js (fuzzy match), Vitest (tests)
+- Catalog: JSON (Indian kirana products, INR, aliases/abbreviations)
+
+## 9. Milestones
+
+1. **Catalog & Schemas**: data contract, 50+ products, repository interface
+2. **Vision + Parser + Matcher + Resolver**: photo in, `OrderLine[]` out
+3. **Mobile Review UI + Confirmation Gate**: edit lines, confirm only when all clear
+4. **Evaluation Harness**: 8+ handwriting samples, accuracy report, silent-wrong rate = 0
+5. **Phase 2 Straight-Through Automation**: policy layer, shadow mode, audit log, idempotency
+
+## 10. Phase 2 (automation) sketch
+
+Auto-confirm only if **all** hold:
+- `canConfirm(order).ok`
+- every line `MATCHED` with confidence above a stricter threshold
+- business rules pass (max total, max qty, no duplicates, in stock, no not-on-list)
+- legibility above threshold
+
+Plus: feature flag (default off), shadow mode first, append-only audit log, idempotency by image hash.
+
+## 11. Explicit exclusions (keep it simple)
+
+- No queues, microservices, auth, or ORM
+- No sending the catalog to the vision model
+- No default values for missing size/qty
+- No auto-picking among ambiguous candidates
+
+## 12. Edge cases to remember
+
+- Typos / phonetic spelling ("parle-gee"), abbreviations ("PG")
+- Missing size, missing qty, ambiguous number ("sugar 1")
+- Size not offered, product not in catalog
+- Near-identical products (Surf Excel vs Quickwash)
+- Crossed-out / illegible text, blank or non-order photo
+- Rotated, blurry, low-light photos
+- Same product on two lines, mixed units ("1 dozen eggs")
+
+## 13. Open questions
+
+- Which vision model / provider (env var `VISION_MODEL`)?
+- Real handwriting photos vs synthetic fallback for the 8+ samples?
+- Exact thresholds (`MIN_SCORE`, `MARGIN`, `MIN_LEGIBILITY`, `AUTO_THRESHOLD`): tune via eval sweep.
+- Hosting for the demo (free tier)?
