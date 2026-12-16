@@ -141,6 +141,7 @@ export function LineCard({
   };
 
   const badge = STATUS_META[line.status];
+  const writtenText = line.parsed.productPhrase || line.rawText;
 
   return (
     <article
@@ -150,7 +151,12 @@ export function LineCard({
       <div className="line-card-top">
         <div className="line-written">
           <span className="field-label">Written</span>
-          <span className="written-text">{line.rawText}</span>
+          <span className="written-text" title={line.rawText}>
+            {writtenText}
+          </span>
+          {line.rawText && line.rawText !== writtenText && (
+            <span className="written-original">Original: {line.rawText}</span>
+          )}
         </div>
         <span className={`status-badge ${badge.className}`}>
           {badge.label}
