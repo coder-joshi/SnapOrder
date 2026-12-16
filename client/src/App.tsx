@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Order, Product } from "../../shared/schemas";
 import {
   ApiError,
@@ -10,16 +10,37 @@ import {
   type GateResult,
 } from "./api";
 import { LineCard } from "./components/LineCard";
+import { Navbar } from "./components/Navbar";
 import { ReviewFooter } from "./components/ReviewFooter";
 import { UploadScreen } from "./components/UploadScreen";
+import { getCartLines } from "./orderHelpers";
 
 export function App() {
   const [catalog, setCatalog] = useState<Product[]>([]);
   const [order, setOrder] = useState<Order | null>(null);
   const [gate, setGate] = useState<GateResult>({ ok: false, blockingLineIds: [] });
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const imageUrlRef = useRef<string | null>(null);
+
+  const replaceImageUrl = (nextUrl: string | null) => {
+    if (imageUrlRef.current) {
+      URL.revokeObjectURL(imageUrlRef.current);
+    }
+    imageUrlRef.current = nextUrl;
+    setImageUrl(nextUrl);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (imageUrlRef.current) {
+        URL.revokeObjectURL(imageUrlRef.current);
+        imageUrlRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     fetchCatalog()
@@ -34,6 +55,7 @@ export function App() {
     setUploading(true);
     try {
       const result = await uploadOrderImage(file);
+      replaceImageUrl(URL.createObjectURL(file));
       setOrder(result.order);
       setGate(result.gate);
     } catch (err) {
@@ -95,43 +117,53 @@ export function App() {
   };
 
   const handleReset = () => {
+    replaceImageUrl(null);
     setOrder(null);
     setGate({ ok: false, blockingLineIds: [] });
     setError(null);
   };
 
+  const cartCount = order ? getCartLines(order).length : 0;
+
   if (!order) {
     return (
-      <main className="app-shell">
-        <UploadScreen
-          loading={uploading}
-          error={error}
-          onUpload={handleUpload}
+      <>
+        <Navbar
+          showActions={false}
+          imageUrl={null}
+          cartCount={0}
+          busy={uploading}
+          onOpenImage={() => {}}
+          onOpenCart={() => {}}
+          onNewScan={handleReset}
         />
-      </main>
+        <main className="app-shell">
+          <UploadScreen
+            loading={uploading}
+            error={error}
+            onUpload={handleUpload}
+          />
+        </main>
+      </>
     );
   }
 
   const blockingSet = new Set(gate.blockingLineIds);
 
   return (
-    <div className="app-shell review-layout">
-      <header className="review-header">
-        <div className="header-text">
-          <h1 className="header-title">Review Order</h1>
-          <span className="header-sub">{order.imageRef}</span>
-        </div>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={busy}
-          onClick={handleReset}
-        >
-          New Scan
-        </button>
-      </header>
+    <>
+      <Navbar
+        showActions
+        imageUrl={imageUrl}
+        cartCount={cartCount}
+        busy={busy}
+        onOpenImage={() => {}}
+        onOpenCart={() => {}}
+        onNewScan={handleReset}
+      />
 
-      <main className="review-list">
+      <div className="app-shell review-layout">
+        <main className="review-list">
         {order.state === "CONFIRMED" && (
           <div className="confirmed-banner" role="status">
             Order confirmed! Total: ₹{order.total}
@@ -170,6 +202,7 @@ export function App() {
         busy={busy}
         onConfirm={handleConfirm}
       />
-    </div>
+      </div>
+    </>
   );
 }
