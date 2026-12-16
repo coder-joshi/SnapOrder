@@ -9,6 +9,7 @@ import {
   uploadOrderImage,
   type GateResult,
 } from "./api";
+import { ImageViewerModal } from "./components/ImageViewerModal";
 import { LineCard } from "./components/LineCard";
 import { Navbar } from "./components/Navbar";
 import { OrderImagePanel } from "./components/OrderImagePanel";
@@ -22,6 +23,7 @@ export function App() {
   const [gate, setGate] = useState<GateResult>({ ok: false, blockingLineIds: [] });
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageName, setImageName] = useState<string | null>(null);
+  const [imageViewerOpen, setImageViewerOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -122,6 +124,7 @@ export function App() {
   const handleReset = () => {
     replaceImageUrl(null);
     setImageName(null);
+    setImageViewerOpen(false);
     setOrder(null);
     setGate({ ok: false, blockingLineIds: [] });
     setError(null);
@@ -161,7 +164,7 @@ export function App() {
         imageUrl={imageUrl}
         cartCount={cartCount}
         busy={busy}
-        onOpenImage={() => {}}
+        onOpenImage={() => setImageViewerOpen(true)}
         onOpenCart={() => {}}
         onNewScan={handleReset}
       />
@@ -170,7 +173,7 @@ export function App() {
         <OrderImagePanel
           imageUrl={imageUrl}
           caption={imageName || order.imageRef}
-          onOpenMobileViewer={() => {}}
+          onOpenMobileViewer={() => setImageViewerOpen(true)}
         />
 
         <div className="review-main-col">
@@ -215,6 +218,13 @@ export function App() {
           />
         </div>
       </div>
+
+      <ImageViewerModal
+        isOpen={imageViewerOpen}
+        imageUrl={imageUrl}
+        caption={imageName || order.imageRef}
+        onClose={() => setImageViewerOpen(false)}
+      />
     </>
   );
 }
