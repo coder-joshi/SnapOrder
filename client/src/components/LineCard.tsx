@@ -413,9 +413,20 @@ export function LineCard({
       {panelOpen && !isConfirmed && (
         <div className="decision-panel" data-step={draft.step}>
           <div className="decision-header">
-            <span className="step-indicator">
-              Step {stepMeta.current} of {stepMeta.total}
-            </span>
+            <div className="decision-header-left">
+              {draft.step === "qty" && selectedProduct && selectedProduct.variants.length > 1 && (
+                <button
+                  type="button"
+                  className="btn-back"
+                  onClick={() => goToStep("size")}
+                >
+                  ← Back
+                </button>
+              )}
+              <span className="step-indicator">
+                Step {stepMeta.current} of {stepMeta.total}
+              </span>
+            </div>
             {selectedProduct && draft.step !== "product" && (
               <button
                 type="button"
@@ -614,15 +625,6 @@ export function LineCard({
                   +
                 </button>
               </div>
-              {selectedProduct && (
-                <button
-                  type="button"
-                  className="btn-link"
-                  onClick={() => goToStep("size")}
-                >
-                  ← Change size
-                </button>
-              )}
             </div>
           )}
 

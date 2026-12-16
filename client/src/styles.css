@@ -431,6 +431,29 @@ body {
   gap: var(--space-2);
 }
 
+.decision-header-left {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.btn-back {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-back:hover {
+  background: #f9fafb;
+}
+
 .step-indicator {
   font-size: 12px;
   font-weight: 700;
