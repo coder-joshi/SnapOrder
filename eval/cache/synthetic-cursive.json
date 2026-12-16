@@ -1,0 +1,26 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "extractedAt": "2026-12-16T04:29:45.863Z",
+  "rawLines": [
+    {
+      "text": "2 Parle G 100g",
+      "legibility": 1
+    },
+    {
+      "text": "1 Amul Butter 500g",
+      "legibility": 1
+    },
+    {
+      "text": "1 Maggi",
+      "legibility": 1
+    },
+    {
+      "text": "Amul Milk 1L",
+      "legibility": 1
+    },
+    {
+      "text": "2 Dragon Fruit",
+      "legibility": 1
+    }
+  ]
+}
