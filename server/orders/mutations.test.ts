@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { JsonCatalogRepository } from "../catalog/repository.js";
-import { buildOrderFromLines } from "../pipeline/buildOrder.js";
-import { applyEdit, OrderMutationError, removeLine } from "./mutations.js";
+import { JsonCatalogRepository } from "../catalog/repository.ts";
+import { buildOrderFromLines } from "../pipeline/buildOrder.ts";
+import { applyEdit, OrderMutationError, removeLine } from "./mutations.ts";
 
 const catalogRepo = new JsonCatalogRepository();
 const catalog = catalogRepo.all();
@@ -107,6 +107,32 @@ describe("applyEdit & removeLine", () => {
     expect(() =>
       applyEdit(
         order,
+        "line-1",
+        {
+          productId: catalog[0].id,
+          variantId: catalog[0].variants[0].id,
+          qty: -2,
+        },
+        catalogRepo,
+      ),
+    ).toThrow(/Quantity/);
+
+    expect(() =>
+      applyEdit(
+        order,
+        "line-1",
+        {
+          productId: catalog[0].id,
+          variantId: catalog[0].variants[0].id,
+          qty: null as unknown as number,
+        },
+        catalogRepo,
+      ),
+    ).toThrow(/Quantity/);
+
+    expect(() =>
+      applyEdit(
+        order,
         "line-999",
         {
           productId: catalog[0].id,
@@ -116,6 +142,42 @@ describe("applyEdit & removeLine", () => {
         catalogRepo,
       ),
     ).toThrow(/Line not found/);
+  });
+
+  it("line '2 Oat Milk 1L' parses productPhrase/sizePhrase/qty and preserves qty 2 on edit", () => {
+    const order = buildOrderFromLines({
+      orderId: "ord-14",
+      imageRef: "list.jpg",
+      rawLines: [{ text: "2 Oat Milk 1L", legibility: 0.95 }],
+      catalog,
+    });
+
+    const line = order.lines[0];
+    expect(line.parsed.productPhrase).toBe("Oat Milk");
+    expect(line.parsed.sizePhrase).toBe("1l");
+    expect(line.parsed.qty).toBe(2);
+
+    const product = catalog[1] ?? catalog[0];
+    const variant = product.variants[0];
+    const updated = applyEdit(
+      order,
+      line.lineId,
+      {
+        productId: product.id,
+        variantId: variant.id,
+        qty: line.resolved?.qty ?? line.parsed.qty!,
+      },
+      catalogRepo,
+    );
+
+    expect(updated.lines[0].status).toBe("EDITED");
+    expect(updated.lines[0].resolved).toEqual({
+      productId: product.id,
+      variantId: variant.id,
+      qty: 2,
+      unitPrice: variant.price,
+      lineTotal: Number((variant.price * 2).toFixed(2)),
+    });
   });
 
   it("removeLine removes the line and recomputes totals + summary", () => {
