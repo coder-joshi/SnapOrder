@@ -3,15 +3,18 @@ import {
   type Order,
   type OrderLine,
   type OrderSummary,
-} from "../../shared/schemas.js";
-import type { CatalogRepository } from "../catalog/repository.js";
+} from "../../shared/schemas.ts";
+import type { CatalogRepository } from "../catalog/repository.ts";
 
 export class OrderMutationError extends Error {
+  readonly statusCode: number;
+
   constructor(
-    public readonly statusCode: number,
+    statusCode: number,
     message: string,
   ) {
     super(message);
+    this.statusCode = statusCode;
     this.name = "OrderMutationError";
   }
 }
@@ -50,7 +53,13 @@ export function applyEdit(
   if (order.state !== "DRAFT") {
     throw new OrderMutationError(409, "Confirmed order cannot be edited");
   }
-  if (!Number.isFinite(edit.qty) || edit.qty <= 0) {
+  if (
+    edit.qty === null ||
+    edit.qty === undefined ||
+    typeof edit.qty !== "number" ||
+    !Number.isFinite(edit.qty) ||
+    edit.qty <= 0
+  ) {
     throw new OrderMutationError(400, "Quantity must be greater than 0");
   }
 

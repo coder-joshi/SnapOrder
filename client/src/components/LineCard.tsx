@@ -46,7 +46,7 @@ export function LineCard({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState<string>("");
   const [selectedVariantId, setSelectedVariantId] = useState<string>("");
-  const [qty, setQty] = useState<number>(1);
+  const [qty, setQty] = useState<number | null>(null);
 
   const productById = useMemo(
     () => new Map(catalog.map((p) => [p.id, p])),
@@ -76,7 +76,7 @@ export function LineCard({
     );
   }, [catalog, search]);
 
-  const openEditor = (presetProductId?: string) => {
+  const openEditor = (presetProductId?: string, presetVariantId?: string) => {
     const initProductId =
       presetProductId ??
       line.resolved?.productId ??
@@ -85,13 +85,14 @@ export function LineCard({
       "";
     const initProduct = productById.get(initProductId);
     const initVariantId =
-      (!presetProductId && line.resolved?.variantId) ||
-      initProduct?.variants[0]?.id ||
-      "";
+      presetVariantId ??
+      ((!presetProductId && line.resolved?.variantId) ||
+        initProduct?.variants[0]?.id ||
+        "");
     setSelectedProductId(initProductId);
     setSelectedVariantId(initVariantId);
     setSearch(initProduct?.name ?? "");
-    setQty(line.resolved?.qty ?? line.parsed.qty ?? 1);
+    setQty(line.resolved?.qty ?? line.parsed.qty ?? null);
     setDropdownOpen(false);
     setEditing(true);
   };
@@ -104,7 +105,7 @@ export function LineCard({
   };
 
   const handleSave = async () => {
-    if (!selectedProductId || !selectedVariantId || qty <= 0) {
+    if (!selectedProductId || !selectedVariantId || qty === null || qty <= 0) {
       return;
     }
     await onEdit(line.lineId, {
@@ -116,21 +117,31 @@ export function LineCard({
   };
 
   const handleClarificationTap = async (opt: ClarificationOption) => {
+    const knownQty = line.resolved?.qty ?? line.parsed.qty;
     if (opt.productId && opt.variantId) {
-      await onEdit(line.lineId, {
-        productId: opt.productId,
-        variantId: opt.variantId,
-        qty: line.parsed.qty ?? 1,
-      });
+      if (knownQty !== null && knownQty > 0) {
+        await onEdit(line.lineId, {
+          productId: opt.productId,
+          variantId: opt.variantId,
+          qty: knownQty,
+        });
+        return;
+      }
+      openEditor(opt.productId, opt.variantId);
       return;
     }
     if (opt.productId) {
       const prod = productById.get(opt.productId);
-      if (prod && prod.variants.length === 1) {
+      if (
+        prod &&
+        prod.variants.length === 1 &&
+        knownQty !== null &&
+        knownQty > 0
+      ) {
         await onEdit(line.lineId, {
           productId: prod.id,
           variantId: prod.variants[0].id,
-          qty: line.parsed.qty ?? 1,
+          qty: knownQty,
         });
         return;
       }
@@ -300,18 +311,19 @@ export function LineCard({
               type="button"
               className="btn btn-stepper"
               aria-label="Decrease quantity"
-              onClick={() => setQty((q) => Math.max(1, q - 1))}
+              disabled={qty === null || qty <= 1}
+              onClick={() => setQty((q) => (q === null ? null : Math.max(1, q - 1)))}
             >
               −
             </button>
             <span className="qty-value" aria-live="polite">
-              {qty}
+              {qty ?? "—"}
             </span>
             <button
               type="button"
               className="btn btn-stepper"
               aria-label="Increase quantity"
-              onClick={() => setQty((q) => q + 1)}
+              onClick={() => setQty((q) => (q === null ? 1 : q + 1))}
             >
               +
             </button>
@@ -321,7 +333,13 @@ export function LineCard({
             <button
               type="button"
               className="btn btn-primary"
-              disabled={busy || !selectedProductId || !selectedVariantId}
+              disabled={
+                busy ||
+                !selectedProductId ||
+                !selectedVariantId ||
+                qty === null ||
+                qty <= 0
+              }
               onClick={handleSave}
             >
               Save
