@@ -314,9 +314,16 @@ export function LineCard({
                 const optVariant = opt.variantId
                   ? optProduct?.variants.find((v) => v.id === opt.variantId)
                   : undefined;
-                const leftLabel = optVariant ? optVariant.label : opt.label;
+                const isQtyOption = /^\d+$/.test(opt.label.trim());
+                const leftLabel = isQtyOption
+                  ? `${opt.label} × ${optVariant?.label ?? "unit"}`
+                  : optVariant
+                    ? optVariant.label
+                    : opt.label;
                 const rightPrice = optVariant
-                  ? `₹${optVariant.price.toLocaleString("en-IN")}`
+                  ? isQtyOption
+                    ? `₹${(Number(opt.label) * optVariant.price).toLocaleString("en-IN")}`
+                    : `₹${optVariant.price.toLocaleString("en-IN")}`
                   : null;
                 return (
                   <button
