@@ -1,0 +1,37 @@
+[
+  {
+    "rawText": "2 Haldiram Aloo Bhujia 150g",
+    "expectedProductId": "haldiram-aloo-bhujia",
+    "expectedVariantId": "aloo-bhujia-150g",
+    "expectedQty": 2,
+    "expectedStatus": "MATCHED"
+  },
+  {
+    "rawText": "1 Amul Paneer 200g",
+    "expectedProductId": "amul-fresh-paneer",
+    "expectedVariantId": "amul-paneer-200g",
+    "expectedQty": 1,
+    "expectedStatus": "MATCHED"
+  },
+  {
+    "rawText": "Amul Dahi 400g",
+    "expectedProductId": null,
+    "expectedVariantId": null,
+    "expectedQty": null,
+    "expectedStatus": "NEEDS_CLARIFICATION"
+  },
+  {
+    "rawText": "1 Good Day",
+    "expectedProductId": null,
+    "expectedVariantId": null,
+    "expectedQty": null,
+    "expectedStatus": "NEEDS_CLARIFICATION"
+  },
+  {
+    "rawText": "2 Oat Milk 1L",
+    "expectedProductId": null,
+    "expectedVariantId": null,
+    "expectedQty": null,
+    "expectedStatus": "NOT_ON_LIST"
+  }
+]

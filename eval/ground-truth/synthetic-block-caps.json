@@ -1,0 +1,30 @@
+[
+  {
+    "rawText": "3 TATA TEA GOLD 250G",
+    "expectedProductId": "tata-tea-gold",
+    "expectedVariantId": "tata-tea-250g",
+    "expectedQty": 3,
+    "expectedStatus": "MATCHED"
+  },
+  {
+    "rawText": "2 MADHUR SUGAR 1KG",
+    "expectedProductId": "madhur-sugar",
+    "expectedVariantId": "madhur-sugar-1kg",
+    "expectedQty": 2,
+    "expectedStatus": "MATCHED"
+  },
+  {
+    "rawText": "1 NESCAFE",
+    "expectedProductId": null,
+    "expectedVariantId": null,
+    "expectedQty": null,
+    "expectedStatus": "NEEDS_CLARIFICATION"
+  },
+  {
+    "rawText": "1 AVOCADO OIL",
+    "expectedProductId": null,
+    "expectedVariantId": null,
+    "expectedQty": null,
+    "expectedStatus": "NOT_ON_LIST"
+  }
+]

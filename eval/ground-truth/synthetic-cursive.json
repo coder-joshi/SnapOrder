@@ -1,0 +1,37 @@
+[
+  {
+    "rawText": "2 Parle G 100g",
+    "expectedProductId": "parle-g",
+    "expectedVariantId": "parle-g-100g",
+    "expectedQty": 2,
+    "expectedStatus": "MATCHED"
+  },
+  {
+    "rawText": "1 Amul Butter 500g",
+    "expectedProductId": "amul-butter",
+    "expectedVariantId": "amul-butter-500g",
+    "expectedQty": 1,
+    "expectedStatus": "MATCHED"
+  },
+  {
+    "rawText": "1 Maggi",
+    "expectedProductId": null,
+    "expectedVariantId": null,
+    "expectedQty": null,
+    "expectedStatus": "NEEDS_CLARIFICATION"
+  },
+  {
+    "rawText": "Amul Milk 1L",
+    "expectedProductId": null,
+    "expectedVariantId": null,
+    "expectedQty": null,
+    "expectedStatus": "NEEDS_CLARIFICATION"
+  },
+  {
+    "rawText": "2 Dragon Fruit",
+    "expectedProductId": null,
+    "expectedVariantId": null,
+    "expectedQty": null,
+    "expectedStatus": "NOT_ON_LIST"
+  }
+]
