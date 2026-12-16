@@ -306,6 +306,110 @@ body {
   gap: 16px;
 }
 
+.review-main-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.review-image-pane {
+  min-width: 0;
+}
+
+.desktop-only-pane {
+  display: none;
+}
+
+.mobile-only-pane {
+  display: flex;
+}
+
+.mobile-image-preview {
+  width: 100%;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+  min-height: 44px;
+}
+
+.mobile-image-thumb {
+  width: 100%;
+  max-height: 160px;
+  height: 132px;
+  object-fit: cover;
+  display: block;
+}
+
+.mobile-image-caption {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+  border-top: 1px solid var(--border);
+}
+
+.image-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  flex-direction: column;
+}
+
+.image-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.image-card-caption {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.image-scroll-area {
+  overflow: auto;
+  max-height: calc(100dvh - 156px);
+  background: #f3f4f6;
+}
+
+.review-image-full {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+}
+
+.image-unavailable {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.image-unavailable-compact {
+  padding: 24px 12px;
+}
+
 .review-header {
   position: sticky;
   top: 0;
@@ -847,4 +951,40 @@ body {
   color: #4b5563;
   opacity: 1;
   cursor: not-allowed;
+}
+
+@media (min-width: 900px) {
+  .review-layout {
+    max-width: 1280px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .review-image-pane {
+    position: sticky;
+    top: 80px;
+  }
+
+  .desktop-only-pane {
+    display: flex;
+  }
+
+  .mobile-only-pane {
+    display: none;
+  }
+
+  .review-list {
+    padding-bottom: 24px;
+  }
+
+  .sticky-footer {
+    position: sticky;
+    bottom: 0;
+    left: auto;
+    right: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
 }

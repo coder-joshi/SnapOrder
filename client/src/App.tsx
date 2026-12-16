@@ -11,6 +11,7 @@ import {
 } from "./api";
 import { LineCard } from "./components/LineCard";
 import { Navbar } from "./components/Navbar";
+import { OrderImagePanel } from "./components/OrderImagePanel";
 import { ReviewFooter } from "./components/ReviewFooter";
 import { UploadScreen } from "./components/UploadScreen";
 import { getCartLines } from "./orderHelpers";
@@ -20,6 +21,7 @@ export function App() {
   const [order, setOrder] = useState<Order | null>(null);
   const [gate, setGate] = useState<GateResult>({ ok: false, blockingLineIds: [] });
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageName, setImageName] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +58,7 @@ export function App() {
     try {
       const result = await uploadOrderImage(file);
       replaceImageUrl(URL.createObjectURL(file));
+      setImageName(file.name);
       setOrder(result.order);
       setGate(result.gate);
     } catch (err) {
@@ -118,6 +121,7 @@ export function App() {
 
   const handleReset = () => {
     replaceImageUrl(null);
+    setImageName(null);
     setOrder(null);
     setGate({ ok: false, blockingLineIds: [] });
     setError(null);
@@ -163,45 +167,53 @@ export function App() {
       />
 
       <div className="app-shell review-layout">
-        <main className="review-list">
-        {order.state === "CONFIRMED" && (
-          <div className="confirmed-banner" role="status">
-            Order confirmed! Total: ₹{order.total}
-          </div>
-        )}
+        <OrderImagePanel
+          imageUrl={imageUrl}
+          caption={imageName || order.imageRef}
+          onOpenMobileViewer={() => {}}
+        />
 
-        {error && (
-          <div className="error-banner" role="alert">
-            {error}
-          </div>
-        )}
+        <div className="review-main-col">
+          <main className="review-list">
+            {order.state === "CONFIRMED" && (
+              <div className="confirmed-banner" role="status">
+                Order confirmed! Total: ₹{order.total}
+              </div>
+            )}
 
-        {order.lines.length === 0 ? (
-          <div className="empty-state">
-            All lines removed. Tap "New Scan" to upload another list.
-          </div>
-        ) : (
-          order.lines.map((line) => (
-            <LineCard
-              key={line.lineId}
-              line={line}
-              catalog={catalog}
-              isBlocking={blockingSet.has(line.lineId)}
-              isConfirmed={order.state === "CONFIRMED"}
-              busy={busy}
-              onEdit={handleEdit}
-              onRemove={handleRemove}
-            />
-          ))
-        )}
-      </main>
+            {error && (
+              <div className="error-banner" role="alert">
+                {error}
+              </div>
+            )}
 
-      <ReviewFooter
-        order={order}
-        gate={gate}
-        busy={busy}
-        onConfirm={handleConfirm}
-      />
+            {order.lines.length === 0 ? (
+              <div className="empty-state">
+                All lines removed. Tap "New Scan" to upload another list.
+              </div>
+            ) : (
+              order.lines.map((line) => (
+                <LineCard
+                  key={line.lineId}
+                  line={line}
+                  catalog={catalog}
+                  isBlocking={blockingSet.has(line.lineId)}
+                  isConfirmed={order.state === "CONFIRMED"}
+                  busy={busy}
+                  onEdit={handleEdit}
+                  onRemove={handleRemove}
+                />
+              ))
+            )}
+          </main>
+
+          <ReviewFooter
+            order={order}
+            gate={gate}
+            busy={busy}
+            onConfirm={handleConfirm}
+          />
+        </div>
       </div>
     </>
   );
