@@ -46,7 +46,7 @@ export function matchProduct(
       { name: "normalizedAliases", weight: 1 },
     ],
     includeScore: true,
-    ignoreLocation: true,
+    ignoreLocation: false,
     threshold: 0.6,
   });
 
