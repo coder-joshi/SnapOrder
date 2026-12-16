@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit && tsc -p client/tsconfig.json --noEmit",
-    "eval": "node --env-file-if-exists=.env eval/run.ts"
+    "eval": "node --env-file-if-exists=.env eval/run.ts",
+    "demo:trace": "node --env-file-if-exists=.env scripts/demo-trace.ts"
   },
   "dependencies": {
     "@google/genai": "^3.10.0",
