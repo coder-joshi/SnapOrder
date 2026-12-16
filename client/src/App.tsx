@@ -9,6 +9,7 @@ import {
   uploadOrderImage,
   type GateResult,
 } from "./api";
+import { CartDrawer } from "./components/CartDrawer";
 import { ImageViewerModal } from "./components/ImageViewerModal";
 import { LineCard } from "./components/LineCard";
 import { Navbar } from "./components/Navbar";
@@ -24,6 +25,7 @@ export function App() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageName, setImageName] = useState<string | null>(null);
   const [imageViewerOpen, setImageViewerOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -125,9 +127,20 @@ export function App() {
     replaceImageUrl(null);
     setImageName(null);
     setImageViewerOpen(false);
+    setCartOpen(false);
     setOrder(null);
     setGate({ ok: false, blockingLineIds: [] });
     setError(null);
+  };
+
+  const handleSelectAttentionLine = (lineId: string) => {
+    setCartOpen(false);
+    const target = document.querySelector(
+      `[data-line-id="${CSS.escape(lineId)}"]`,
+    );
+    if (target instanceof HTMLElement) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   };
 
   const cartCount = order ? getCartLines(order).length : 0;
@@ -165,7 +178,7 @@ export function App() {
         cartCount={cartCount}
         busy={busy}
         onOpenImage={() => setImageViewerOpen(true)}
-        onOpenCart={() => {}}
+        onOpenCart={() => setCartOpen(true)}
         onNewScan={handleReset}
       />
 
@@ -224,6 +237,18 @@ export function App() {
         imageUrl={imageUrl}
         caption={imageName || order.imageRef}
         onClose={() => setImageViewerOpen(false)}
+      />
+
+      <CartDrawer
+        isOpen={cartOpen}
+        order={order}
+        catalog={catalog}
+        gate={gate}
+        busy={busy}
+        onClose={() => setCartOpen(false)}
+        onRemove={handleRemove}
+        onConfirm={handleConfirm}
+        onSelectAttentionLine={handleSelectAttentionLine}
       />
     </>
   );
