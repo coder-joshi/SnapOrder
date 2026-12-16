@@ -18,7 +18,7 @@ export interface ExtractionService {
   extract(imageBuffer: Buffer, mimeType?: string): Promise<ExtractionResult>;
 }
 
-const EXTRACTION_RESPONSE_JSON_SCHEMA = {
+export const EXTRACTION_RESPONSE_JSON_SCHEMA = {
   type: "object",
   properties: {
     rawLines: {
@@ -42,7 +42,7 @@ const EXTRACTION_RESPONSE_JSON_SCHEMA = {
   required: ["rawLines"],
 } as const;
 
-const TRANSCRIPTION_SYSTEM_INSTRUCTION = [
+export const TRANSCRIPTION_SYSTEM_INSTRUCTION = [
   "You are a verbatim OCR transcriber for handwritten or printed grocery shopping lists.",
   "Transcribe ONLY what is written in the image, one entry per line.",
   "Rules:",
@@ -141,7 +141,11 @@ export class GeminiExtractionService implements ExtractionService {
 }
 
 export class FakeExtractionService implements ExtractionService {
-  constructor(private readonly result: ExtractionResult) {}
+  private readonly result: ExtractionResult;
+
+  constructor(result: ExtractionResult) {
+    this.result = result;
+  }
 
   async extract(
     _imageBuffer: Buffer,
