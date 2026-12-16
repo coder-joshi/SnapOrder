@@ -258,19 +258,39 @@ export function LineCard({
       <dl className="line-details">
         <div className="detail-item detail-product">
           <dt>Product</dt>
-          <dd>{resolvedProduct?.name ?? "—"}</dd>
+          <dd>
+            {resolvedProduct?.name ?? (
+              <span className="detail-placeholder">Not selected</span>
+            )}
+          </dd>
         </div>
         <div className="detail-item">
           <dt>Size</dt>
-          <dd>{resolvedVariant?.label ?? "—"}</dd>
+          <dd>
+            {resolvedVariant?.label ?? (
+              <span className="detail-placeholder">Pick a size</span>
+            )}
+          </dd>
         </div>
         <div className="detail-item">
           <dt>Qty</dt>
-          <dd>{line.resolved?.qty ?? line.parsed.qty ?? "—"}</dd>
+          <dd className="detail-qty-value">
+            {line.resolved?.qty ?? line.parsed.qty ?? (
+              <span className="detail-placeholder">Not set</span>
+            )}
+          </dd>
         </div>
-        <div className="detail-item">
+        <div className="detail-item detail-item-price">
           <dt>Price</dt>
-          <dd>{line.resolved ? `₹${line.resolved.lineTotal}` : "—"}</dd>
+          <dd>
+            {line.resolved ? (
+              <span className="detail-price-value">
+                ₹{line.resolved.lineTotal.toLocaleString("en-IN")}
+              </span>
+            ) : (
+              <span className="detail-placeholder">Not priced</span>
+            )}
+          </dd>
         </div>
       </dl>
 
@@ -398,7 +418,7 @@ export function LineCard({
               −
             </button>
             <span className="qty-value" aria-live="polite">
-              {qty ?? "—"}
+              {qty ?? <span className="detail-placeholder">Not set</span>}
             </span>
             <button
               type="button"

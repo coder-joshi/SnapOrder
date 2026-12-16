@@ -296,7 +296,9 @@ body {
 }
 
 .written-text {
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
   word-break: break-word;
 }
 
@@ -364,10 +366,29 @@ body {
 }
 
 .detail-item dd {
-  margin: 0;
+  margin: 2px 0 0;
   font-size: 14px;
   font-weight: 500;
   word-break: break-word;
+}
+
+.detail-placeholder {
+  color: var(--muted);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.detail-qty-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-item-price {
+  text-align: right;
+}
+
+.detail-price-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .clarification-box {
