@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import express, {
   type Express,
   type NextFunction,
@@ -7,27 +7,43 @@ import express, {
 } from "express";
 import multer from "multer";
 import { z } from "zod";
-import { OrderSchema } from "../shared/schemas.js";
-import type { CatalogRepository } from "./catalog/repository.js";
-import { canConfirm } from "./orders/gate.js";
+import { OrderSchema } from "../shared/schemas.ts";
+import type { CatalogRepository } from "./catalog/repository.ts";
+import { canConfirm } from "./orders/gate.ts";
 import {
   applyEdit,
   OrderMutationError,
   removeLine,
-} from "./orders/mutations.js";
-import { OrderStore } from "./orders/store.js";
-import { runOrderPipeline } from "./pipeline/buildOrder.js";
+} from "./orders/mutations.ts";
+import { OrderStore } from "./orders/store.ts";
+import { runOrderPipeline } from "./pipeline/buildOrder.ts";
 import {
   DEFAULT_PIPELINE_CONFIG,
   type PipelineConfig,
-} from "./pipeline/config.js";
-import type { ExtractionService } from "./pipeline/extract.js";
+} from "./pipeline/config.ts";
+import type { ExtractionService } from "./pipeline/extract.ts";
+import {
+  buildAuditEntry,
+  JsonlAuditLogger,
+  type PolicyAuditLogger,
+} from "./policy/audit.ts";
+import {
+  createDefaultPolicyRules,
+  decide,
+  DEFAULT_POLICY_CONFIG,
+  type PolicyConfig,
+  type PolicyRule,
+} from "./policy/policy.ts";
 
 export interface AppDependencies {
   catalogRepo: CatalogRepository;
   extractor: ExtractionService;
   config?: PipelineConfig;
   orderStore?: OrderStore;
+  policyConfig?: PolicyConfig;
+  policyRules?: PolicyRule[];
+  autoConfirmEnabled?: boolean;
+  auditLogger?: PolicyAuditLogger;
 }
 
 const LineEditBodySchema = z.object({
@@ -39,6 +55,14 @@ const LineEditBodySchema = z.object({
 export function createApp(deps: AppDependencies): Express {
   const app = express();
   const orderStore = deps.orderStore ?? new OrderStore();
+  const policyConfig = deps.policyConfig ?? DEFAULT_POLICY_CONFIG;
+  const policyRules =
+    deps.policyRules ?? createDefaultPolicyRules(policyConfig, deps.catalogRepo);
+  const autoConfirmEnabled =
+    deps.autoConfirmEnabled ?? process.env.AUTO_CONFIRM_ENABLED === "true";
+  const auditLogger =
+    deps.auditLogger ??
+    new JsonlAuditLogger(process.env.POLICY_AUDIT_LOG_PATH || undefined);
   const upload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: 10 * 1024 * 1024 },
@@ -64,7 +88,16 @@ export function createApp(deps: AppDependencies): Express {
           return;
         }
 
-        const order = await runOrderPipeline({
+        const imageHash = createHash("sha256")
+          .update(req.file.buffer)
+          .digest("hex");
+        const existing = orderStore.getByImageHash(imageHash);
+        if (existing) {
+          res.status(200).json(existing);
+          return;
+        }
+
+        let order = await runOrderPipeline({
           orderId: randomUUID(),
           imageRef: req.file.originalname || "upload",
           imageBuffer: req.file.buffer,
@@ -74,7 +107,30 @@ export function createApp(deps: AppDependencies): Express {
           config: deps.config ?? DEFAULT_PIPELINE_CONFIG,
         });
 
-        orderStore.set(order);
+        const policyResult = decide(order, policyRules);
+        const shadow = !autoConfirmEnabled;
+        auditLogger.log(
+          buildAuditEntry(
+            order,
+            policyResult,
+            policyConfig.THRESHOLDS_VERSION,
+            shadow,
+          ),
+        );
+
+        if (shadow) {
+          console.log(
+            `[policy:shadow] orderId=${order.orderId} decision=${policyResult.decision} failedRules=${policyResult.failedRules.join(",") || "none"}`,
+          );
+        } else if (policyResult.decision === "AUTO_CONFIRM") {
+          order = OrderSchema.parse({
+            ...order,
+            state: "CONFIRMED",
+            confirmationSource: "AUTO",
+          });
+        }
+
+        orderStore.setWithImageHash(order, imageHash);
         res.status(201).json(order);
       } catch (err) {
         next(err);
@@ -174,6 +230,7 @@ export function createApp(deps: AppDependencies): Express {
     const confirmed = OrderSchema.parse({
       ...order,
       state: "CONFIRMED",
+      confirmationSource: "USER",
     });
     orderStore.set(confirmed);
 
