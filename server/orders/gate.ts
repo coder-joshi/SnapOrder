@@ -1,5 +1,5 @@
-import type { Order, OrderLine } from "../../shared/schemas.js";
-import type { CatalogRepository } from "../catalog/repository.js";
+import type { Order, OrderLine } from "../../shared/schemas.ts";
+import type { CatalogRepository } from "../catalog/repository.ts";
 
 export interface GateResult {
   ok: boolean;

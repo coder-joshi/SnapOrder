@@ -8,9 +8,9 @@ import {
   type Product,
   type ReasonCode,
   type Variant,
-} from "../../shared/schemas.js";
-import { DEFAULT_PIPELINE_CONFIG, type PipelineConfig } from "./config.js";
-import { normalizeSizeUnit } from "./parse.js";
+} from "../../shared/schemas.ts";
+import { DEFAULT_PIPELINE_CONFIG, type PipelineConfig } from "./config.ts";
+import { normalizeSizeUnit } from "./parse.ts";
 
 function normalizeVariantSize(label: string): string | null {
   const match = label.match(

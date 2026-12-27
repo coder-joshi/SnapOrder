@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { JsonCatalogRepository } from "../catalog/repository.js";
-import type { Catalog } from "../../shared/schemas.js";
-import { matchProduct, normalizeForMatch } from "./match.js";
-import { parseLine } from "./parse.js";
+import { JsonCatalogRepository } from "../catalog/repository.ts";
+import type { Catalog } from "../../shared/schemas.ts";
+import { matchProduct, normalizeForMatch } from "./match.ts";
+import { parseLine } from "./parse.ts";
 
 describe("matchProduct", () => {
   const catalog = new JsonCatalogRepository().all();

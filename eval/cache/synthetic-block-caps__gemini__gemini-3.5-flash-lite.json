@@ -1,0 +1,28 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "durationMs": 2743,
+  "extractedAt": "2026-12-16T13:27:58.528Z",
+  "rawLines": [
+    {
+      "text": "3 TATA TEA GOLD 250G",
+      "legibility": 1
+    },
+    {
+      "text": "1 OREO 120G",
+      "legibility": 1
+    },
+    {
+      "text": "2 MADHUR SUGAR 1KG",
+      "legibility": 1
+    },
+    {
+      "text": "1 NESCAFE",
+      "legibility": 1
+    },
+    {
+      "text": "1 AVOCADO OIL",
+      "legibility": 1
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import {
   FakeExtractionService,
   GeminiExtractionService,
   type GeminiClientLike,
-} from "./extract.js";
+} from "./extract.ts";
 
 describe("ExtractionService", () => {
   it("FakeExtractionService returns validated rawLines", async () => {

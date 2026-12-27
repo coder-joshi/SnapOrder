@@ -5,7 +5,7 @@ import {
   CatalogSchema,
   type Product,
   type Variant,
-} from "../../shared/schemas.js";
+} from "../../shared/schemas.ts";
 
 export interface CatalogRepository {
   all(): Product[];

@@ -3,12 +3,12 @@ import {
   type Catalog,
   type Order,
   type OrderLine,
-} from "../../shared/schemas.js";
-import { DEFAULT_PIPELINE_CONFIG, type PipelineConfig } from "./config.js";
-import type { ExtractionService, RawLine } from "./extract.js";
-import { matchProduct } from "./match.js";
-import { parseLine } from "./parse.js";
-import { resolveLine } from "./resolve.js";
+} from "../../shared/schemas.ts";
+import { DEFAULT_PIPELINE_CONFIG, type PipelineConfig } from "./config.ts";
+import type { ExtractionService, RawLine } from "./extract.ts";
+import { matchProduct } from "./match.ts";
+import { parseLine } from "./parse.ts";
+import { resolveLine } from "./resolve.ts";
 
 export interface BuildOrderInput {
   orderId: string;

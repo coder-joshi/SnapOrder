@@ -7,8 +7,8 @@ import {
   LineStatusSchema,
   OrderSchema,
   ReasonCodeSchema,
-} from "../../shared/schemas.js";
-import { JsonCatalogRepository } from "./repository.js";
+} from "../../shared/schemas.ts";
+import { JsonCatalogRepository } from "./repository.ts";
 
 describe("Kirana Catalog & JsonCatalogRepository", () => {
   const tempDirs: string[] = [];

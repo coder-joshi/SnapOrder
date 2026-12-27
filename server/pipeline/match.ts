@@ -5,7 +5,7 @@ import {
   type Catalog,
   type ParsedLine,
   type Product,
-} from "../../shared/schemas.js";
+} from "../../shared/schemas.ts";
 
 interface NormalizedProductDoc {
   id: string;

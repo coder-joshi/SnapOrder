@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { JsonCatalogRepository } from "../catalog/repository.js";
-import type { Catalog } from "../../shared/schemas.js";
-import { buildOrderFromLines, runOrderPipeline } from "./buildOrder.js";
-import { DEFAULT_PIPELINE_CONFIG } from "./config.js";
-import { FakeExtractionService } from "./extract.js";
+import { JsonCatalogRepository } from "../catalog/repository.ts";
+import type { Catalog } from "../../shared/schemas.ts";
+import { buildOrderFromLines, runOrderPipeline } from "./buildOrder.ts";
+import { DEFAULT_PIPELINE_CONFIG } from "./config.ts";
+import { FakeExtractionService } from "./extract.ts";
 
 describe("Pipeline resolveLine & buildOrder edge cases", () => {
   const catalog = new JsonCatalogRepository().all();

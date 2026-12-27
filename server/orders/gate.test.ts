@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { JsonCatalogRepository } from "../catalog/repository.js";
-import { buildOrderFromLines } from "../pipeline/buildOrder.js";
-import { canConfirm } from "./gate.js";
-import { applyEdit, removeLine } from "./mutations.js";
+import { JsonCatalogRepository } from "../catalog/repository.ts";
+import { buildOrderFromLines } from "../pipeline/buildOrder.ts";
+import { canConfirm } from "./gate.ts";
+import { applyEdit, removeLine } from "./mutations.ts";
 
 const catalogRepo = new JsonCatalogRepository();
 const catalog = catalogRepo.all();
