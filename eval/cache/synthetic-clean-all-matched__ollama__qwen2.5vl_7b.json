@@ -1,0 +1,24 @@
+{
+  "provider": "ollama",
+  "model": "qwen2.5vl:7b",
+  "durationMs": 17805,
+  "extractedAt": "2026-12-27T11:42:12.405Z",
+  "rawLines": [
+    {
+      "text": "2 Tata Salt 1kg",
+      "legibility": 1
+    },
+    {
+      "text": "1 India Gate Basmati Rice 5kg",
+      "legibility": 1
+    },
+    {
+      "text": "2 Madhur Sugar 1kg",
+      "legibility": 1
+    },
+    {
+      "text": "1 Rajdhani Poha 500g",
+      "legibility": 1
+    }
+  ]
+}

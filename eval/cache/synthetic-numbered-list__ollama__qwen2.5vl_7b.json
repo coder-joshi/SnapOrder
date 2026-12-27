@@ -1,0 +1,28 @@
+{
+  "provider": "ollama",
+  "model": "qwen2.5vl:7b",
+  "durationMs": 44854,
+  "extractedAt": "2026-12-27T11:44:25.364Z",
+  "rawLines": [
+    {
+      "text": "1. 2 Fortune Oil 1 ltr",
+      "legibility": 0.9
+    },
+    {
+      "text": "2) 1 Rajdhani Besan 500gm",
+      "legibility": 0.9
+    },
+    {
+      "text": "- 3 maggie 70g",
+      "legibility": 0.9
+    },
+    {
+      "text": "4. 1 Kurkure",
+      "legibility": 0.9
+    },
+    {
+      "text": "5. 2 Almond Milk 1L",
+      "legibility": 0.9
+    }
+  ]
+}

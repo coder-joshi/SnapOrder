@@ -13,10 +13,10 @@ Handwritten & printed grocery list OCR-to-order pipeline.
 You can run vision extraction 100% locally with no API key and no internet connection using [Ollama](https://ollama.com).
 
 1. **Install Ollama** from [ollama.com/download](https://ollama.com/download) and start it (`ollama serve`).
-2. **Pull a vision model** (for example `llama3.2-vision`):
+2. **Pull a vision model** (`qwen2.5vl:7b`):
 
    ```bash
-   ollama pull llama3.2-vision
+   ollama pull qwen2.5vl:7b
    ```
 
 3. **Set environment variables** in `.env`:
@@ -24,8 +24,8 @@ You can run vision extraction 100% locally with no API key and no internet conne
    ```env
    EXTRACTOR_PROVIDER=ollama
    OLLAMA_HOST=http://localhost:11434
-   OLLAMA_MODEL=llama3.2-vision
-   OLLAMA_TIMEOUT_MS=120000
+   OLLAMA_MODEL=qwen2.5vl:7b
+   OLLAMA_TIMEOUT_MS=300000
    ```
 
 4. **Start the server**:
@@ -35,3 +35,7 @@ You can run vision extraction 100% locally with no API key and no internet conne
    ```
 
    On boot, the server checks `GET /api/tags` to verify Ollama is running and `OLLAMA_MODEL` is pulled, then logs the active provider and model.
+
+## Evaluate Qwen
+
+With Ollama running and the model pulled, run `npm run eval -- --provider=ollama --refresh`. The evaluator writes model-specific extraction caches under `eval/cache` and updates `eval/report.md`. Remove `--refresh` to reuse cached results.

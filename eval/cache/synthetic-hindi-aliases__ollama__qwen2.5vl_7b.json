@@ -1,0 +1,28 @@
+{
+  "provider": "ollama",
+  "model": "qwen2.5vl:7b",
+  "durationMs": 29092,
+  "extractedAt": "2026-12-27T11:43:19.445Z",
+  "rawLines": [
+    {
+      "text": "2x tata namak 1kg",
+      "legibility": 0.9
+    },
+    {
+      "text": "1 ashirvad atta 5kg",
+      "legibility": 0.9
+    },
+    {
+      "text": "1 chawal",
+      "legibility": 0.9
+    },
+    {
+      "text": "toor dal 1kg",
+      "legibility": 0.9
+    },
+    {
+      "text": "1 quinoa 500g",
+      "legibility": 0.9
+    }
+  ]
+}

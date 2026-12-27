@@ -1,0 +1,28 @@
+{
+  "provider": "ollama",
+  "model": "qwen2.5vl:7b",
+  "durationMs": 21063,
+  "extractedAt": "2026-12-27T11:43:40.510Z",
+  "rawLines": [
+    {
+      "text": "2 Haldiram Aloo Bhujia 150g",
+      "legibility": 0.95
+    },
+    {
+      "text": "1 Amul Paneer 200g",
+      "legibility": 0.95
+    },
+    {
+      "text": "Amul Dahi 400g",
+      "legibility": 0.95
+    },
+    {
+      "text": "1 Good Day",
+      "legibility": 0.95
+    },
+    {
+      "text": "2 Oat Milk 1L",
+      "legibility": 0.95
+    }
+  ]
+}

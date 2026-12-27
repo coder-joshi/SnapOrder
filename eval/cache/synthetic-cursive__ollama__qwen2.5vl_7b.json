@@ -1,0 +1,28 @@
+{
+  "provider": "ollama",
+  "model": "qwen2.5vl:7b",
+  "durationMs": 37947,
+  "extractedAt": "2026-12-27T11:42:50.352Z",
+  "rawLines": [
+    {
+      "text": "2 Parle G 100g",
+      "legibility": 0.9
+    },
+    {
+      "text": "1 Amul Butter 500g",
+      "legibility": 0.9
+    },
+    {
+      "text": "1 Maggi",
+      "legibility": 0.9
+    },
+    {
+      "text": "Amul Milk 1L",
+      "legibility": 0.9
+    },
+    {
+      "text": "2 Dragon Fruit",
+      "legibility": 0.9
+    }
+  ]
+}
